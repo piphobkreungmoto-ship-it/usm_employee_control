@@ -1,0 +1,2570 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>អុឹង សុខម៉េង (ពិភពគ្រឿងម៉ូតូ) - គ្រប់គ្រងវត្តមានបុគ្គលិក</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Khmer:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans Khmer', 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    .tab-active {
+      background-color: #0f172a;
+      color: #ffffff;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    @media print {
+      header, main > section:not(#tab-qr), .no-print { display: none !important; }
+      #tab-qr { display: block !important; }
+      .qr-print-grid { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 12px !important; }
+      .qr-card { break-inside: avoid; box-shadow: none !important; border: 1px solid #cbd5e1 !important; }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+  <!-- Top Header -->
+  <header class="bg-slate-900 text-white sticky top-0 z-30 shadow-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 flex items-center justify-center shadow-sm shrink-0">
+          <i data-lucide="wrench" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold leading-tight">អុឹង សុខម៉េង (ពិភពគ្រឿងម៉ូតូ)</h1>
+          <p class="text-xs text-slate-300">ប្រព័ន្ធគ្រប់គ្រងវត្តមានបុគ្គលិក និង ម៉ោងធ្វើការ</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <div class="text-right hidden sm:block">
+          <div id="liveClock" class="text-sm font-semibold text-amber-400 tabular-nums">12:58:00</div>
+          <div id="liveDateText" class="text-xs text-slate-300">ថ្ងៃអង្គារ ទី 22 ធ្នូ 2026</div>
+        </div>
+        <button id="btnResetDemo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+          <span>កំណត់ឡើងវិញ</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <div class="bg-white border-b border-slate-200 text-slate-700">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex items-center gap-1.5 py-2 overflow-x-auto" aria-label="Main navigation">
+          <button data-tab="attendance" class="nav-tab tab-active inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition">
+            <i data-lucide="calendar-check" class="w-4 h-4"></i>
+            <span>វត្តមានប្រចាំថ្ងៃ</span>
+          </button>
+          <button data-tab="staff" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span>បញ្ជីបុគ្គលិក</span>
+          </button>
+          <button data-tab="leave" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            <i data-lucide="file-clock" class="w-4 h-4"></i>
+            <span>សុំច្បាប់ និង ថែមម៉ោង</span>
+            <span id="pendingBadge" class="hidden ml-0.5 px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-500 text-slate-950">0</span>
+          </button>
+          <button data-tab="calendar" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            <i data-lucide="calendar-days" class="w-4 h-4"></i>
+            <span>ប្រតិទិនថ្ងៃឈប់</span>
+          </button>
+          <button data-tab="qr" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            <i data-lucide="qr-code" class="w-4 h-4"></i>
+            <span>កាត &amp; QR ស្កេន</span>
+          </button>
+          <button data-tab="report" class="nav-tab inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium text-slate-600 hover:bg-slate-100 whitespace-nowrap transition">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span>របាយការណ៍ប្រចាំខែ</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+    <!-- TAB 1: DAILY ATTENDANCE -->
+    <section id="tab-attendance" class="tab-panel space-y-6">
+      <!-- KPI Cards -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <button type="button" data-kpi-filter="all" class="kpi-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-slate-300 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">បុគ្គលិកសកម្ម</span>
+            <span class="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center"><i data-lucide="users" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiTotal" class="mt-2 text-2xl font-bold text-slate-900 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-500">ចុចដើម្បីបង្ហាញទាំងអស់</div>
+        </button>
+
+        <button type="button" data-kpi-filter="present" class="kpi-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-emerald-300 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">មកធ្វើការ</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center"><i data-lucide="check-circle-2" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiPresent" class="mt-2 text-2xl font-bold text-emerald-600 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-500">ទាន់ម៉ោង និង កំពុងធ្វើការ</div>
+        </button>
+
+        <button type="button" data-kpi-filter="late" class="kpi-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-amber-300 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">មកយឺត</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiLate" class="mt-2 text-2xl font-bold text-amber-600 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-500">លើសម៉ោងកំណត់ &gt; ១០ នាទី</div>
+        </button>
+
+        <button type="button" data-kpi-filter="absent_leave" class="kpi-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-300 transition">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">ច្បាប់ / អវត្តមាន</span>
+            <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="user-x" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiAbsentLeave" class="mt-2 text-2xl font-bold text-rose-600 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-500">ឈប់សម្រាក ឬ មិនទាន់កត់ត្រា</div>
+        </button>
+      </div>
+
+      <!-- Filter & Quick Actions Bar -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-3 flex-1 min-w-[240px]">
+          <div class="flex items-center gap-2">
+            <label for="attendanceDate" class="text-xs font-semibold text-slate-600 whitespace-nowrap">កាលបរិច្ឆេទ៖</label>
+            <input id="attendanceDate" type="date" class="px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 bg-white" />
+          </div>
+
+          <div class="relative flex-1 min-w-[180px] max-w-xs">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="attendanceSearch" type="text" placeholder="ស្វែងរកឈ្មោះ ឬ តួនាទី..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <select id="attendanceStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="all">គ្រប់ស្ថានភាព</option>
+            <option value="present">មកធ្វើការ (ទាន់ម៉ោង)</option>
+            <option value="late">មកយឺត</option>
+            <option value="leave">សុំច្បាប់</option>
+            <option value="absent">អវត្តមាន</option>
+            <option value="unmarked">មិនទាន់កត់ត្រា</option>
+          </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnOpenScan" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+            <i data-lucide="qr-code" class="w-4 h-4 text-amber-400"></i>
+            <span>ស្កេន ចេញ-ចូល</span>
+          </button>
+          <button id="btnMarkAllPresent" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm shadow-sm transition">
+            <i data-lucide="check-check" class="w-4 h-4"></i>
+            <span>កត់ត្រាទាន់ម៉ោងទាំងអស់</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Daily Attendance Table -->
+      <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                <th class="py-3.5 px-4">បុគ្គលិក</th>
+                <th class="py-3.5 px-4">ម៉ោងវេន</th>
+                <th class="py-3.5 px-4">ម៉ោងចូល</th>
+                <th class="py-3.5 px-4">ម៉ោងចេញ</th>
+                <th class="py-3.5 px-4">សរុបម៉ោង</th>
+                <th class="py-3.5 px-4">ស្ថានភាព</th>
+                <th class="py-3.5 px-4">កំណត់ចំណាំ</th>
+                <th class="py-3.5 px-4 text-right">សកម្មភាព</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: STAFF DIRECTORY -->
+    <section id="tab-staff" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4 rounded-2xl border border-slate-200 shadow-sm">
+        <div>
+          <h2 class="text-base font-bold text-slate-900">បញ្ជីបុគ្គលិកហាង</h2>
+          <p class="text-xs text-slate-500">គ្រប់គ្រងព័ត៌មានបុគ្គលិក ម៉ោងធ្វើការ និង ប្រាក់ខែគោល</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input id="staffSearch" type="text" placeholder="ស្វែងរកបុគ្គលិក..." class="pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <button id="btnAddStaff" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-medium text-sm transition">
+            <i data-lucide="user-plus" class="w-4 h-4"></i>
+            <span>បន្ថែមបុគ្គលិក</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="staffGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- TAB 3: LEAVE & OVERTIME -->
+    <section id="tab-leave" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Submit Form -->
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-amber-500"></i>
+            <span>កត់ត្រាសុំច្បាប់ ឬ ថែមម៉ោង</span>
+          </h2>
+          <form id="leaveOtForm" class="space-y-3.5">
+            <div>
+              <label for="reqType" class="block text-xs font-semibold text-slate-600 mb-1">ប្រភេទសំណើ</label>
+              <select id="reqType" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="leave">សុំច្បាប់ឈប់សម្រាក (Leave)</option>
+                <option value="ot">ថែមម៉ោង (Overtime)</option>
+              </select>
+            </div>
+            <div>
+              <label for="reqStaffId" class="block text-xs font-semibold text-slate-600 mb-1">បុគ្គលិក</label>
+              <select id="reqStaffId" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+            </div>
+            <div>
+              <label for="reqDate" class="block text-xs font-semibold text-slate-600 mb-1">កាលបរិច្ឆេទ</label>
+              <input id="reqDate" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div id="leaveSubTypeWrap">
+              <label for="reqLeaveKind" class="block text-xs font-semibold text-slate-600 mb-1">មូលហេតុច្បាប់</label>
+              <select id="reqLeaveKind" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="ច្បាប់ផ្ទាល់ខ្លួន">ច្បាប់ផ្ទាល់ខ្លួន</option>
+                <option value="ច្បាប់ឈឺ">ច្បាប់ឈឺ</option>
+                <option value="ច្បាប់ប្រចាំឆ្នាំ">ច្បាប់ប្រចាំឆ្នាំ</option>
+              </select>
+            </div>
+            <div id="otHoursWrap" class="hidden">
+              <label for="reqOtHours" class="block text-xs font-semibold text-slate-600 mb-1">ចំនួនម៉ោងថែម (ម៉ោង)</label>
+              <input id="reqOtHours" type="number" min="0.5" max="12" step="0.5" value="2" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="reqReason" class="block text-xs font-semibold text-slate-600 mb-1">បរិយាយបន្ថែម</label>
+              <textarea id="reqReason" rows="2" placeholder="ឧ. ជួសជុលម៉ូតូអតិថិជនបន្ទាន់ ឬ ទៅពេទ្យ..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"></textarea>
+            </div>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold text-sm shadow-sm transition">
+              រក្សាទុកសំណើ
+            </button>
+          </form>
+        </div>
+
+        <!-- Requests List -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-slate-200 shadow-sm space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-base font-bold text-slate-900">បញ្ជីសំណើច្បាប់ និង ថែមម៉ោង</h2>
+            <select id="reqFilterStatus" class="px-3 py-1.5 rounded-xl border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="all">ទាំងអស់</option>
+              <option value="pending">រង់ចាំអនុម័ត</option>
+              <option value="approved">អនុម័តរួច</option>
+              <option value="rejected">បដិសេធ</option>
+            </select>
+          </div>
+          <div id="requestsList" class="space-y-3"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3.5: LEAVE CALENDAR -->
+    <section id="tab-calendar" class="tab-panel hidden space-y-6">
+      <!-- Calendar Controls -->
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btnCalPrev" type="button" class="p-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 transition" title="ខែមុន">
+            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+          </button>
+          <input id="calendarMonth" type="month" class="px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <button id="btnCalNext" type="button" class="p-2 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 transition" title="ខែបន្ទាប់">
+            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+          </button>
+          <button id="btnCalToday" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+            ខែនេះ
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="calendarStaffFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="all">បុគ្គលិកទាំងអស់</option>
+          </select>
+          <div class="flex flex-wrap items-center gap-2.5 text-xs font-medium text-slate-600">
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span>សុំច្បាប់ (អនុម័ត)</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>រង់ចាំអនុម័ត</span>
+            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span>អវត្តមាន</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Chips -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">សុំច្បាប់អនុម័ត</div>
+            <div id="calStatLeave" class="text-xl font-bold text-sky-600 tabular-nums mt-0.5">0</div>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center"><i data-lucide="calendar-check-2" class="w-4 h-4"></i></span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">រង់ចាំអនុម័ត</div>
+            <div id="calStatPending" class="text-xl font-bold text-amber-600 tabular-nums mt-0.5">0</div>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock-4" class="w-4 h-4"></i></span>
+        </div>
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+          <div>
+            <div class="text-xs text-slate-500">អវត្តមាន</div>
+            <div id="calStatAbsent" class="text-xl font-bold text-rose-600 tabular-nums mt-0.5">0</div>
+          </div>
+          <span class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center"><i data-lucide="user-x" class="w-4 h-4"></i></span>
+        </div>
+      </div>
+
+      <!-- Calendar Grid + Selected Day Detail -->
+      <div class="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="grid grid-cols-7 bg-slate-50 border-b border-slate-200 text-center text-xs font-bold text-slate-600">
+            <div class="py-2.5 text-rose-600">អាទិត្យ</div>
+            <div class="py-2.5">ចន្ទ</div>
+            <div class="py-2.5">អង្គារ</div>
+            <div class="py-2.5">ពុធ</div>
+            <div class="py-2.5">ព្រហ</div>
+            <div class="py-2.5">សុក្រ</div>
+            <div class="py-2.5 text-sky-600">សៅរ៍</div>
+          </div>
+          <div id="calendarGrid" class="grid grid-cols-7 divide-x divide-y divide-slate-100"></div>
+        </div>
+
+        <!-- Day Detail Sidebar -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-4 h-fit">
+          <div>
+            <div class="text-xs text-slate-500">ព័ត៌មានលម្អិតថ្ងៃទី</div>
+            <h3 id="calDetailDate" class="text-base font-bold text-slate-900 tabular-nums mt-0.5">2026-12-22</h3>
+          </div>
+          <div id="calDetailList" class="space-y-2.5"></div>
+          <div class="pt-3 border-t border-slate-100 space-y-2.5">
+            <div class="text-xs font-semibold text-slate-700">កត់ត្រាថ្ងៃឈប់រហ័ស៖</div>
+            <form id="calQuickLeaveForm" class="space-y-2">
+              <select id="calQuickStaffId" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500"></select>
+              <select id="calQuickKind" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+                <option value="ច្បាប់ផ្ទាល់ខ្លួន">ច្បាប់ផ្ទាល់ខ្លួន</option>
+                <option value="ច្បាប់ឈឺ">ច្បាប់ឈឺ</option>
+                <option value="ច្បាប់ប្រចាំឆ្នាំ">ច្បាប់ប្រចាំឆ្នាំ</option>
+                <option value="absent">អវត្តមាន</option>
+              </select>
+              <input id="calQuickNote" type="text" placeholder="មូលហេតុ/ចំណាំ..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
+              <button type="submit" class="w-full py-2 rounded-lg bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+                + បន្ថែមថ្ងៃឈប់
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3.8: QR CODES (SHOP KIOSK + EMPLOYEE CARDS) -->
+    <section id="tab-qr" class="tab-panel hidden space-y-6">
+      <!-- Dynamic Shop QR Kiosk -->
+      <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
+        <div class="flex flex-col items-center justify-center text-center space-y-3">
+          <div class="p-4 bg-white rounded-2xl border-2 border-slate-900 shadow-sm inline-flex items-center justify-center">
+            <div id="shopDynamicQr" class="w-[200px] h-[200px] flex items-center justify-center"></div>
+          </div>
+          <div class="w-full max-w-[240px] space-y-1.5">
+            <div class="flex items-center justify-between text-xs font-semibold text-slate-600">
+              <span>ផ្លាស់ប្តូរកូដថ្មីក្នុង</span>
+              <span id="qrCountdownText" class="text-amber-600 tabular-nums">30 វិនាទី</span>
+            </div>
+            <div class="h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+              <div id="qrCountdownBar" class="h-full bg-amber-500 transition-all duration-1000" style="width: 100%"></div>
+            </div>
+            <div class="text-[11px] font-mono text-slate-500">Token: <span id="qrTokenText" class="font-bold text-slate-800">-</span></div>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="space-y-1">
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">
+              <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+              <span>QR ហាងប្តូរស្វ័យប្រវត្តិ (Dynamic QR)</span>
+            </div>
+            <h2 class="text-lg font-bold text-slate-900">QR សម្រាប់បុគ្គលិកស្កេនពីទូរស័ព្ទ</h2>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+              ដាក់អេក្រង់នេះនៅតុគិតលុយ ដើម្បីឲ្យបុគ្គលិកប្រើកាមេរ៉ាទូរស័ព្ទផ្ទាល់ខ្លួនស្កេនចូល-ចេញ។ កូដ QR នឹងប្តូររៀងរាល់ <strong>៣០ វិនាទី</strong> ដើម្បីការពារការថតរូបផ្ញើឲ្យគ្នាស្កេនពីចម្ងាយ។
+            </p>
+          </div>
+          <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs text-slate-600 space-y-1">
+            <div><strong class="text-slate-800">ជំហានប្រើប្រាស់៖</strong></div>
+            <div>១. បុគ្គលិកបើកកាមេរ៉ាទូរស័ព្ទ ស្កេន QR នៅលើអេក្រង់ហាង។</div>
+            <div>២. ទិន្នន័យកូដហាងភ្ជាប់ Token និងកាលបរិច្ឆេទបច្ចុប្បន្ន (<span id="qrShopDate" class="font-semibold tabular-nums">2026-12-22</span>)។</div>
+            <div>៣. ផ្ទៀងផ្ទាត់អត្តលេខ (<span class="font-mono">USM-001</span> ដល់ <span class="font-mono">USM-009</span>) និងលេខ PIN ផ្ទាល់ខ្លួន។</div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnRefreshShopQr" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+              <span>ប្តូរកូដ QR ភ្លាមៗ</span>
+            </button>
+            <button id="btnDownloadShopQr" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>ទាញយករូប QR (PNG)</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Security Rules Settings (Owner Only) -->
+      <div class="no-print bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="shield-alert" class="w-5 h-5 text-amber-500"></i>
+              <span>លក្ខខណ្ឌសុវត្ថិភាពពេលបុគ្គលិកស្កេន</span>
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">កំណត់ Wi-Fi ហាង ចម្ងាយអនុញ្ញាត (២០–៥០ ម៉ែត្រ) និង ការចងភ្ជាប់ទូរស័ព្ទបុគ្គលិក</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">សិទ្ធិថៅកែហាង</span>
+        </div>
+
+        <form id="securitySettingsForm" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end">
+          <div>
+            <label for="secWifiSsid" class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះ Wi-Fi ហាង (SSID)</label>
+            <input id="secWifiSsid" type="text" required placeholder="USM_MotoParts_WiFi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+
+          <div>
+            <label for="secMaxDistance" class="block text-xs font-semibold text-slate-600 mb-1">ចម្ងាយអនុញ្ញាត (20–50m)</label>
+            <div class="flex items-center gap-2">
+              <input id="secMaxDistance" type="range" min="20" max="50" step="5" value="50" class="flex-1 accent-amber-500" />
+              <span id="secMaxDistanceVal" class="text-sm font-bold text-slate-900 tabular-nums w-12 text-right">50m</span>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label for="secShopLat" class="block text-xs font-semibold text-slate-600 mb-1">Latitude</label>
+              <input id="secShopLat" type="number" step="0.000001" placeholder="11.5564" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label for="secShopLng" class="block text-xs font-semibold text-slate-600 mb-1">Longitude</label>
+              <input id="secShopLng" type="number" step="0.000001" placeholder="104.9282" class="w-full px-2.5 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="btnCaptureShopGps" type="button" class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-300 bg-slate-50 hover:bg-slate-100 text-xs font-semibold text-slate-700 transition">
+              <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+              <span>ទីតាំងហាង</span>
+            </button>
+            <button type="submit" class="flex-1 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition">
+              រក្សាទុក
+            </button>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-4 flex flex-wrap items-center gap-5 pt-2 border-t border-slate-100 text-xs text-slate-700">
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input id="secRequireDevice" type="checkbox" checked class="accent-slate-900 w-4 h-4" />
+              <span>តម្រូវឲ្យប្រើទូរស័ព្ទចុះឈ្មោះ</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input id="secRequireWifi" type="checkbox" checked class="accent-slate-900 w-4 h-4" />
+              <span>តម្រូវឲ្យភ្ជាប់ Wi-Fi ហាង</span>
+            </label>
+            <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
+              <input id="secRequireGps" type="checkbox" checked class="accent-slate-900 w-4 h-4" />
+              <span>តម្រូវឲ្យស្ថិតក្នុងចម្ងាយ 20–50 ម៉ែត្រ</span>
+            </label>
+          </div>
+        </form>
+      </div>
+
+      <!-- Employee Individual QR Cards -->
+      <div class="space-y-4">
+        <div class="no-print bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-slate-900">កាត QR ផ្ទាល់ខ្លួនរបស់បុគ្គលិក</h3>
+            <p class="text-xs text-slate-500">អាចបោះពុម្ព (Print) ឬ ទាញយករូបភាពទុកក្នុងទូរស័ព្ទបុគ្គលិកម្នាក់ៗ</p>
+          </div>
+          <button id="btnPrintQrCards" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-sm font-semibold shadow-sm transition">
+            <i data-lucide="printer" class="w-4 h-4"></i>
+            <span>បោះពុម្ពកាតទាំងអស់</span>
+          </button>
+        </div>
+
+        <div id="employeeQrGrid" class="qr-print-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- TAB 4: MONTHLY REPORT -->
+    <section id="tab-report" class="tab-panel hidden space-y-6">
+      <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <label for="reportMonth" class="text-xs font-semibold text-slate-600">ជ្រើសរើសខែ៖</label>
+          <input id="reportMonth" type="month" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <button id="btnExportCsv" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span>ទាញយករបាយការណ៍ (CSV)</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm">
+          <h3 class="text-sm font-bold text-slate-900 mb-3">សមាមាត្រវត្តមានប្រចាំខែ</h3>
+          <div class="relative h-72">
+            <canvas id="monthlyChart"></canvas>
+          </div>
+        </div>
+
+        <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-slate-900">តារាងសង្ខេបវត្តមាន និង ប្រាក់បៀវត្សប៉ាន់ស្មាន</h3>
+            <span class="text-xs text-slate-500">OT: $2.50/ម៉ោង • អវត្តមានកាត់តាមថ្ងៃ</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
+                  <th class="py-3 px-4">បុគ្គលិក</th>
+                  <th class="py-3 px-3 text-center">មកធ្វើការ</th>
+                  <th class="py-3 px-3 text-center">យឺត</th>
+                  <th class="py-3 px-3 text-center">ច្បាប់</th>
+                  <th class="py-3 px-3 text-center">អវត្តមាន</th>
+                  <th class="py-3 px-3 text-center">ថែមម៉ោង</th>
+                  <th class="py-3 px-4 text-right">ប្រាក់ខែប៉ាន់ស្មាន</th>
+                </tr>
+              </thead>
+              <tbody id="reportTableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: Edit Attendance -->
+  <div id="modalAttendance" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-slate-900">កែសម្រួលវត្តមានបុគ្គលិក</h3>
+        <button type="button" data-close-modal="modalAttendance" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="editAttendanceForm" class="space-y-3.5">
+        <input type="hidden" id="editAttStaffId" />
+        <div id="editAttStaffName" class="text-sm font-semibold text-amber-700 bg-amber-50 px-3 py-2 rounded-xl"></div>
+        <div>
+          <label for="editAttStatus" class="block text-xs font-semibold text-slate-600 mb-1">ស្ថានភាព</label>
+          <select id="editAttStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="present">មកធ្វើការ (ទាន់ម៉ោង)</option>
+            <option value="late">មកយឺត</option>
+            <option value="leave">សុំច្បាប់</option>
+            <option value="absent">អវត្តមាន</option>
+          </select>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="editAttIn" class="block text-xs font-semibold text-slate-600 mb-1">ម៉ោងចូល</label>
+            <input id="editAttIn" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="editAttOut" class="block text-xs font-semibold text-slate-600 mb-1">ម៉ោងចេញ</label>
+            <input id="editAttOut" type="time" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div>
+          <label for="editAttNote" class="block text-xs font-semibold text-slate-600 mb-1">កំណត់ចំណាំ</label>
+          <input id="editAttNote" type="text" placeholder="ឧ. ដឹកគ្រឿងបន្លាស់..." class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modalAttendance" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">បោះបង់</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Add/Edit Staff -->
+  <div id="modalStaff" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 id="modalStaffTitle" class="text-base font-bold text-slate-900">បន្ថែមបុគ្គលិកថ្មី</h3>
+        <button type="button" data-close-modal="modalStaff" class="p-1 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form id="staffForm" class="space-y-3.5">
+        <input type="hidden" id="staffId" />
+        <div>
+          <label for="staffName" class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះពេញ</label>
+          <input id="staffName" type="text" required placeholder="ឧ. សុខ ដារ៉ា" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="staffRole" class="block text-xs font-semibold text-slate-600 mb-1">តួនាទី</label>
+            <input id="staffRole" type="text" required placeholder="ឧ. ជាងជួសជុល / អ្នកលក់" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="staffPhone" class="block text-xs font-semibold text-slate-600 mb-1">លេខទូរស័ព្ទ</label>
+            <input id="staffPhone" type="text" placeholder="012 345 678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="staffShiftStart" class="block text-xs font-semibold text-slate-600 mb-1">ម៉ោងចូលវេន</label>
+            <input id="staffShiftStart" type="time" required value="07:30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="staffShiftEnd" class="block text-xs font-semibold text-slate-600 mb-1">ម៉ោងចេញវេន</label>
+            <input id="staffShiftEnd" type="time" required value="17:30" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="staffSalary" class="block text-xs font-semibold text-slate-600 mb-1">ប្រាក់ខែគោល (USD)</label>
+            <input id="staffSalary" type="number" required min="0" step="any" value="280" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="staffStatus" class="block text-xs font-semibold text-slate-600 mb-1">ស្ថានភាព</label>
+            <select id="staffStatus" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
+              <option value="active">កំពុងធ្វើការ</option>
+              <option value="inactive">ឈប់សម្រាក / លាឈប់</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="staffPin" class="block text-xs font-semibold text-slate-600 mb-1">លេខកូដ PIN ផ្ទាល់ខ្លួន (៤ ខ្ទង់)</label>
+            <input id="staffPin" type="text" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required placeholder="ឧ. 1234" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono tracking-widest focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="staffDeviceId" class="block text-xs font-semibold text-slate-600 mb-1">កូដទូរស័ព្ទចុះឈ្មោះ (Device ID)</label>
+            <input id="staffDeviceId" type="text" placeholder="ឧ. PHN-USM003" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-400 -mt-2">PIN និង Device ID ប្រើសម្រាប់ការពារការស្កេនជំនួសគ្នាពីទូរស័ព្ទផ្សេង</p>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="modalStaff" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">បោះបង់</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-medium">រក្សាទុក</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm Reset / Delete -->
+  <div id="modalConfirm" class="fixed inset-0 z-50 hidden bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl space-y-4">
+      <div class="flex items-start gap-3">
+        <div class="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+          <i data-lucide="alert-triangle" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h3 id="confirmTitle" class="text-base font-bold text-slate-900">បញ្ជាក់សកម្មភាព</h3>
+          <p id="confirmMessage" class="text-sm text-slate-600 mt-1">តើអ្នកពិតជាចង់បន្តមែនទេ?</p>
+        </div>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button type="button" data-close-modal="modalConfirm" class="px-4 py-2 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50">បោះបង់</button>
+        <button id="btnConfirmYes" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-medium">បញ្ជាក់</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Scan Check-In / Check-Out -->
+  <div id="modalScan" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-2.5">
+          <div class="w-9 h-9 rounded-xl bg-slate-900 text-amber-400 flex items-center justify-center">
+            <i data-lucide="scan-line" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900">ស្កេនកាតបុគ្គលិក (ចូល / ចេញ)</h3>
+            <p class="text-xs text-slate-500">ស្កេនកូដ ឬ ចុចកាត រួចបញ្ចូលលេខកូដ PIN ផ្ទាល់ខ្លួន ៤ ខ្ទង់</p>
+          </div>
+        </div>
+        <button type="button" id="btnCloseScan" class="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Camera / Scanner Viewport -->
+      <div class="relative rounded-2xl bg-slate-950 overflow-hidden aspect-video flex flex-col items-center justify-center text-center p-4 border border-slate-800">
+        <video id="scanVideo" class="hidden w-full h-full object-cover absolute inset-0" autoplay playsinline muted></video>
+        <div id="scanCameraPlaceholder" class="relative z-10 space-y-2.5">
+          <div class="w-14 h-14 mx-auto rounded-2xl bg-slate-800/90 text-amber-400 flex items-center justify-center border border-slate-700">
+            <i data-lucide="camera" class="w-7 h-7"></i>
+          </div>
+          <p id="scanCameraMsg" class="text-xs text-slate-300 max-w-xs">បើកកាមេរ៉ាដើម្បីស្កេន QR កាតបុគ្គលិក ឬ វាយកូដខាងក្រោម</p>
+          <button id="btnToggleCamera" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold transition">
+            <i data-lucide="video" class="w-3.5 h-3.5"></i>
+            <span>បើកកាមេរ៉ាស្កេន</span>
+          </button>
+        </div>
+        <!-- Animated scan frame overlay -->
+        <div class="pointer-events-none absolute inset-6 border-2 border-amber-400/50 rounded-xl flex items-center justify-center">
+          <div class="w-full h-0.5 bg-amber-400/80 shadow-[0_0_8px_rgba(251,191,36,0.9)] animate-pulse"></div>
+        </div>
+      </div>
+
+      <!-- Barcode / Manual Input -->
+      <form id="scanCodeForm" class="flex items-center gap-2">
+        <div class="relative flex-1">
+          <i data-lucide="barcode" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+          <input id="scanCodeInput" type="text" placeholder="ស្កេន ឬ វាយអត្តលេខ (ឧ. USM-001 ដល់ USM-009)..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-sm font-semibold whitespace-nowrap transition">
+          ស្កេន
+        </button>
+      </form>
+
+      <!-- Security Rules Verification Box (Device / Wi-Fi / GPS 20-50m) -->
+      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
+            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i>
+            <span>ត្រួតពិនិត្យសុវត្ថិភាពមុនស្កេន</span>
+          </div>
+          <span id="secRadiusBadge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white border border-slate-200 text-slate-600">≤ 50 ម៉ែត្រ</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px]">
+          <label class="flex items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-slate-200 cursor-pointer">
+            <input id="simDeviceOk" type="checkbox" checked class="accent-emerald-600 w-3.5 h-3.5" />
+            <span class="font-medium text-slate-700 leading-tight">ទូរស័ព្ទចុះឈ្មោះ</span>
+          </label>
+          <label class="flex items-center gap-2 bg-white px-2.5 py-2 rounded-xl border border-slate-200 cursor-pointer">
+            <input id="simWifiOk" type="checkbox" checked class="accent-emerald-600 w-3.5 h-3.5" />
+            <span class="font-medium text-slate-700 leading-tight truncate" id="simWifiLabel">Wi-Fi ហាង</span>
+          </label>
+          <div class="bg-white px-2.5 py-1.5 rounded-xl border border-slate-200 flex flex-col justify-center">
+            <div class="flex items-center justify-between">
+              <span class="text-slate-500">ចម្ងាយ</span>
+              <span id="simDistanceText" class="font-bold text-emerald-600 tabular-nums">15m</span>
+            </div>
+            <input id="simDistanceSlider" type="range" min="0" max="120" step="5" value="15" class="w-full h-1.5 accent-amber-500 cursor-pointer mt-0.5" />
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500">
+          <span>Wi-Fi កំណត់៖ <strong id="scanSecWifiName" class="text-slate-700 font-mono">-</strong></span>
+          <button type="button" id="btnUseRealGps" class="inline-flex items-center gap-1 text-sky-700 hover:underline font-medium">
+            <i data-lucide="locate-fixed" class="w-3 h-3"></i>
+            <span>វាស់ GPS ពិតប្រាកដ</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Scan Result Banner -->
+      <div id="scanResultBanner" class="hidden p-3.5 rounded-xl border text-sm"></div>
+
+      <!-- Personal PIN Verification Panel -->
+      <div id="scanPinPanel" class="hidden p-4 rounded-2xl border-2 border-amber-400 bg-amber-50/40 space-y-3.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-full bg-slate-900 text-amber-400 flex items-center justify-center shrink-0">
+              <i data-lucide="key-round" class="w-4 h-4"></i>
+            </div>
+            <div class="min-w-0">
+              <div id="pinStaffName" class="text-sm font-bold text-slate-900 truncate">-</div>
+              <div id="pinActionLabel" class="text-xs font-medium text-amber-800">សូមបញ្ចូល PIN ៤ ខ្ទង់</div>
+            </div>
+          </div>
+          <button type="button" id="btnCancelPin" class="px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white hover:bg-slate-50 text-xs font-medium text-slate-700 shrink-0 transition">
+            ប្តូរបុគ្គលិក
+          </button>
+        </div>
+
+        <!-- Masked 4-digit PIN dots -->
+        <div class="flex items-center justify-center gap-3 py-1" id="pinDots" aria-label="PIN display">
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-400 bg-white transition"></span>
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-400 bg-white transition"></span>
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-400 bg-white transition"></span>
+          <span class="pin-dot w-4 h-4 rounded-full border-2 border-slate-400 bg-white transition"></span>
+        </div>
+
+        <div id="pinErrorMsg" class="hidden text-center text-xs font-semibold text-rose-600"></div>
+
+        <!-- Touch-friendly Numeric Keypad -->
+        <div class="grid grid-cols-3 gap-2 max-w-[260px] mx-auto" id="pinKeypad">
+          <button type="button" data-pin-key="1" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">1</button>
+          <button type="button" data-pin-key="2" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">2</button>
+          <button type="button" data-pin-key="3" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">3</button>
+          <button type="button" data-pin-key="4" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">4</button>
+          <button type="button" data-pin-key="5" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">5</button>
+          <button type="button" data-pin-key="6" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">6</button>
+          <button type="button" data-pin-key="7" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">7</button>
+          <button type="button" data-pin-key="8" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">8</button>
+          <button type="button" data-pin-key="9" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">9</button>
+          <button type="button" data-pin-key="clear" class="h-11 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold text-slate-700 hover:bg-slate-200 active:scale-95 transition">លុបអស់</button>
+          <button type="button" data-pin-key="0" class="h-11 rounded-xl bg-white border border-slate-200 text-base font-bold text-slate-900 hover:bg-slate-100 active:scale-95 transition shadow-xs">0</button>
+          <button type="button" data-pin-key="back" class="h-11 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 hover:bg-slate-200 active:scale-95 transition flex items-center justify-center" aria-label="Backspace">
+            <i data-lucide="delete" class="w-4 h-4"></i>
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Tap Staff Badges (Simulate QR Scan) -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <span class="text-xs font-semibold text-slate-600">ចុចកាតបុគ្គលិកដើម្បីសាកល្បងស្កេនរហ័ស៖</span>
+          <span id="scanDateBadge" class="text-xs font-medium text-slate-500 tabular-nums"></span>
+        </div>
+        <div id="scanQuickList" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'usm_attendance_v5';
+      const DEFAULT_TODAY = '2026-12-22';
+
+      function getInitialData() {
+        return {
+          security: {
+            wifiSsid: 'USM_MotoParts_WiFi',
+            maxDistance: 50,
+            shopLat: 11.6122,
+            shopLng: 104.8898,
+            requireDevice: true,
+            requireWifi: true,
+            requireGps: true
+          },
+          staff: [
+            { id: 'usm-001', name: 'ម៉េង', role: 'ថៅកែហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 0, status: 'active', pin: '1001', deviceId: 'PHN-USM001', isOwner: true, color: 'bg-amber-500' },
+            { id: 'usm-002', name: 'ចេង', role: 'ថៅកែហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 0, status: 'active', pin: '1002', deviceId: 'PHN-USM002', isOwner: true, color: 'bg-amber-600' },
+            { id: 'usm-003', name: 'ហួ', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1003', deviceId: 'PHN-USM003', color: 'bg-emerald-600' },
+            { id: 'usm-004', name: 'និត', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1004', deviceId: 'PHN-USM004', color: 'bg-indigo-600' },
+            { id: 'usm-005', name: 'រ៉ូ', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1005', deviceId: 'PHN-USM005', color: 'bg-rose-600' },
+            { id: 'usm-006', name: 'ហៀង', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1006', deviceId: 'PHN-USM006', color: 'bg-teal-600' },
+            { id: 'usm-007', name: 'វណ្ណា', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1007', deviceId: 'PHN-USM007', color: 'bg-orange-600' },
+            { id: 'usm-008', name: 'ធុល', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1008', deviceId: 'PHN-USM008', color: 'bg-cyan-600' },
+            { id: 'usm-009', name: 'ហុង', role: 'បុគ្គលិកហាង', phone: '', shiftStart: '07:30', shiftEnd: '17:30', salary: 300, status: 'active', pin: '1009', deviceId: 'PHN-USM009', color: 'bg-violet-600' }
+          ],
+          attendance: {
+            '2026-12-22': {}
+          },
+          requests: []
+        };
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.staff)) {
+              const fallbackPins = ['1001', '1002', '1003', '1004', '1005', '1006', '1007', '1008', '1009'];
+              if (!parsed.security) {
+                parsed.security = getInitialData().security;
+              }
+              parsed.staff.forEach((s, i) => {
+                if (!s.pin || !/^\d{4}$/.test(String(s.pin))) {
+                  s.pin = fallbackPins[i] || '1234';
+                }
+                if (!s.deviceId) {
+                  s.deviceId = `PHN-${String(s.id || ('U' + (i + 1))).replace('-', '').toUpperCase()}`;
+                }
+              });
+              return parsed;
+            }
+          }
+        } catch (e) {}
+        return getInitialData();
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      let state = loadState();
+      let selectedDate = DEFAULT_TODAY;
+      let currentTab = 'attendance';
+      let chartInstance = null;
+      let confirmCallback = null;
+
+      function showToast(message, type = 'success') {
+        const container = document.getElementById('toastContainer');
+        const el = document.createElement('div');
+        const colors = type === 'error'
+          ? 'bg-rose-600 text-white'
+          : type === 'warning'
+            ? 'bg-amber-500 text-slate-950'
+            : 'bg-slate-900 text-white';
+        el.className = `${colors} px-4 py-3 rounded-xl shadow-lg text-sm font-medium flex items-center gap-2 pointer-events-auto transition-all duration-300`;
+        el.innerHTML = `<i data-lucide="${type === 'error' ? 'alert-circle' : 'check-circle-2'}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+        container.appendChild(el);
+        if (window.lucide) lucide.createIcons();
+        setTimeout(() => {
+          el.classList.add('opacity-0', 'translate-y-2');
+          setTimeout(() => el.remove(), 300);
+        }, 2800);
+      }
+
+      function escapeHtml(str) {
+        return String(str || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+      }
+
+      function toMinutes(timeStr) {
+        if (!timeStr || !timeStr.includes(':')) return null;
+        const [h, m] = timeStr.split(':').map(Number);
+        return h * 60 + m;
+      }
+
+      function calcWorkedHours(checkIn, checkOut) {
+        const inMin = toMinutes(checkIn);
+        const outMin = toMinutes(checkOut);
+        if (inMin === null || outMin === null || outMin <= inMin) return null;
+        const diff = (outMin - inMin) / 60;
+        return diff.toFixed(1);
+      }
+
+      function getNowTimeStr() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        return `${hh}:${mm}`;
+      }
+
+      function updateClock() {
+        const now = new Date();
+        const hh = String(now.getHours()).padStart(2, '0');
+        const mm = String(now.getMinutes()).padStart(2, '0');
+        const ss = String(now.getSeconds()).padStart(2, '0');
+        const clockEl = document.getElementById('liveClock');
+        if (clockEl) clockEl.textContent = `${hh}:${mm}:${ss}`;
+      }
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      function getStatusBadge(status) {
+        const map = {
+          present: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">មកធ្វើការ</span>',
+          late: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">មកយឺត</span>',
+          leave: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">សុំច្បាប់</span>',
+          absent: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">អវត្តមាន</span>',
+          unmarked: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">មិនទាន់កត់ត្រា</span>'
+        };
+        return map[status] || map.unmarked;
+      }
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.dataset.tab;
+          currentTab = target;
+          document.querySelectorAll('.nav-tab').forEach(b => {
+            b.classList.remove('tab-active');
+            b.classList.add('text-slate-600', 'hover:bg-slate-100');
+          });
+          btn.classList.add('tab-active');
+          btn.classList.remove('text-slate-600', 'hover:bg-slate-100');
+
+          document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+          document.getElementById(`tab-${target}`).classList.remove('hidden');
+
+          if (target === 'attendance') renderAttendance();
+          if (target === 'staff') renderStaff();
+          if (target === 'leave') renderLeaveRequests();
+          if (target === 'calendar') renderCalendar();
+          if (target === 'qr') renderQrTab();
+          if (target === 'report') renderReport();
+        });
+      });
+
+      function openModal(id) {
+        document.getElementById(id).classList.remove('hidden');
+      }
+      function closeModal(id) {
+        document.getElementById(id).classList.add('hidden');
+      }
+      document.querySelectorAll('[data-close-modal]').forEach(btn => {
+        btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+      });
+
+      function showConfirm(title, message, onYes) {
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        confirmCallback = onYes;
+        openModal('modalConfirm');
+      }
+      document.getElementById('btnConfirmYes').addEventListener('click', () => {
+        closeModal('modalConfirm');
+        if (typeof confirmCallback === 'function') confirmCallback();
+        confirmCallback = null;
+      });
+
+      document.getElementById('btnResetDemo').addEventListener('click', () => {
+        showConfirm(
+          'កំណត់ទិន្នន័យឡើងវិញ?',
+          'ទិន្នន័យបច្ចុប្បន្នទាំងអស់នឹងត្រឡប់ទៅទិន្នន័យគំរូដើមវិញ។',
+          () => {
+            state = getInitialData();
+            selectedDate = DEFAULT_TODAY;
+            document.getElementById('attendanceDate').value = selectedDate;
+            saveState();
+            syncSecurityUi();
+      renderAll();
+            showToast('បានកំណត់ទិន្នន័យឡើងវិញដោយជោគជ័យ');
+          }
+        );
+      });
+
+      const dateInput = document.getElementById('attendanceDate');
+      dateInput.value = selectedDate;
+      dateInput.addEventListener('change', (e) => {
+        selectedDate = e.target.value || DEFAULT_TODAY;
+        renderAttendance();
+      });
+
+      document.getElementById('attendanceSearch').addEventListener('input', renderAttendance);
+      document.getElementById('attendanceStatusFilter').addEventListener('change', renderAttendance);
+
+      document.querySelectorAll('.kpi-card').forEach(card => {
+        card.addEventListener('click', () => {
+          const filter = card.dataset.kpiFilter;
+          const sel = document.getElementById('attendanceStatusFilter');
+          if (filter === 'absent_leave') {
+            sel.value = 'leave';
+          } else {
+            sel.value = filter;
+          }
+          renderAttendance();
+        });
+      });
+
+      document.getElementById('btnMarkAllPresent').addEventListener('click', () => {
+        if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+        let count = 0;
+        state.staff.filter(s => s.status === 'active').forEach(s => {
+          if (!state.attendance[selectedDate][s.id]) {
+            state.attendance[selectedDate][s.id] = {
+              status: 'present',
+              checkIn: s.shiftStart,
+              checkOut: '',
+              note: 'កត់ត្រាទាន់ម៉ោង'
+            };
+            count++;
+          }
+        });
+        saveState();
+        renderAttendance();
+        showToast(count > 0 ? `បានកត់ត្រាវត្តមានបុគ្គលិក ${count} នាក់` : 'បុគ្គលិកទាំងអស់ត្រូវបានកត់ត្រារួចហើយ', count > 0 ? 'success' : 'warning');
+      });
+
+      function renderAttendance() {
+        const activeStaff = state.staff.filter(s => s.status === 'active');
+        const dayRecords = state.attendance[selectedDate] || {};
+        const query = document.getElementById('attendanceSearch').value.trim().toLowerCase();
+        const statusFilter = document.getElementById('attendanceStatusFilter').value;
+
+        let presentCount = 0;
+        let lateCount = 0;
+        let absentLeaveCount = 0;
+
+        activeStaff.forEach(s => {
+          const rec = dayRecords[s.id];
+          if (!rec) {
+            absentLeaveCount++;
+          } else if (rec.status === 'present') {
+            presentCount++;
+          } else if (rec.status === 'late') {
+            lateCount++;
+          } else {
+            absentLeaveCount++;
+          }
+        });
+
+        document.getElementById('kpiTotal').textContent = activeStaff.length;
+        document.getElementById('kpiPresent').textContent = presentCount;
+        document.getElementById('kpiLate').textContent = lateCount;
+        document.getElementById('kpiAbsentLeave').textContent = absentLeaveCount;
+
+        const filtered = activeStaff.filter(s => {
+          const rec = dayRecords[s.id];
+          const status = rec ? rec.status : 'unmarked';
+          const matchesQuery = !query || s.name.toLowerCase().includes(query) || s.role.toLowerCase().includes(query);
+          const matchesStatus = statusFilter === 'all' || status === statusFilter;
+          return matchesQuery && matchesStatus;
+        });
+
+        const tbody = document.getElementById('attendanceTableBody');
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="8" class="py-10 text-center text-slate-500 text-sm">មិនមានទិន្នន័យបុគ្គលិកត្រូវនឹងការស្វែងរកទេ</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(s => {
+          const rec = dayRecords[s.id] || { status: 'unmarked', checkIn: '', checkOut: '', note: '' };
+          const worked = calcWorkedHours(rec.checkIn, rec.checkOut);
+          const initial = s.name.trim().charAt(0) || 'ប';
+          const canCheckIn = !rec.checkIn && rec.status !== 'leave' && rec.status !== 'absent';
+          const canCheckOut = Boolean(rec.checkIn) && !rec.checkOut;
+
+          return `
+            <tr class="hover:bg-slate-50/80 transition">
+              <td class="py-3.5 px-4">
+                <div class="flex items-center gap-3">
+                  <div class="w-9 h-9 rounded-full ${s.color || 'bg-slate-700'} text-white font-bold text-sm flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>
+                  <div>
+                    <div class="font-semibold text-slate-900 flex items-center gap-1.5 flex-wrap">${escapeHtml(s.name)}${(s.isOwner || s.role === 'ថៅកែហាង') ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">ថៅកែហាង</span>' : ''}</div>
+                    <div class="text-xs text-slate-500"><span class="font-mono font-semibold text-slate-700">${escapeHtml(s.id.toUpperCase())}</span> • ${escapeHtml(s.role)}</div>
+                  </div>
+                </div>
+              </td>
+              <td class="py-3.5 px-4 text-xs text-slate-600 tabular-nums">${escapeHtml(s.shiftStart)} - ${escapeHtml(s.shiftEnd)}</td>
+              <td class="py-3.5 px-4 font-medium tabular-nums ${rec.checkIn ? 'text-slate-900' : 'text-slate-400'}">${rec.checkIn || '--:--'}</td>
+              <td class="py-3.5 px-4 font-medium tabular-nums ${rec.checkOut ? 'text-slate-900' : 'text-slate-400'}">${rec.checkOut || '--:--'}</td>
+              <td class="py-3.5 px-4 text-xs font-semibold tabular-nums text-slate-700">${worked ? `${worked} ម៉ោង` : '-'}</td>
+              <td class="py-3.5 px-4">${getStatusBadge(rec.status)}</td>
+              <td class="py-3.5 px-4 text-xs text-slate-500 max-w-[180px] truncate" title="${escapeHtml(rec.note)}">${escapeHtml(rec.note) || '-'}</td>
+              <td class="py-3.5 px-4 text-right">
+                <div class="inline-flex items-center justify-end gap-1.5">
+                  ${canCheckIn ? `<button type="button" data-action="checkin" data-id="${s.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">ចូល</button>` : ''}
+                  ${canCheckOut ? `<button type="button" data-action="checkout" data-id="${s.id}" class="px-2.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-slate-950 text-xs font-semibold transition">ចេញ</button>` : ''}
+                  <button type="button" data-action="edit-att" data-id="${s.id}" class="p-1.5 rounded-lg border border-slate-200 text-slate-600 hover:bg-slate-100 transition" title="កែសម្រួល">
+                    <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('attendanceTableBody').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const action = btn.dataset.action;
+        const staffId = btn.dataset.id;
+        const staff = state.staff.find(s => s.id === staffId);
+        if (!staff) return;
+
+        if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+
+        if (action === 'checkin') {
+          const nowStr = getNowTimeStr();
+          const shiftMin = toMinutes(staff.shiftStart);
+          const nowMin = toMinutes(nowStr);
+          const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+          state.attendance[selectedDate][staffId] = {
+            status: isLate ? 'late' : 'present',
+            checkIn: nowStr,
+            checkOut: '',
+            note: isLate ? `មកយឺត ${nowMin - shiftMin} នាទី` : ''
+          };
+          saveState();
+          renderAttendance();
+          showToast(`${staff.name} បានចូលធ្វើការម៉ោង ${nowStr}`);
+        } else if (action === 'checkout') {
+          const nowStr = getNowTimeStr();
+          const existing = state.attendance[selectedDate][staffId];
+          if (existing) {
+            existing.checkOut = nowStr;
+            saveState();
+            renderAttendance();
+            showToast(`${staff.name} បានចេញពីធ្វើការម៉ោង ${nowStr}`);
+          }
+        } else if (action === 'edit-att') {
+          const rec = state.attendance[selectedDate][staffId] || { status: 'present', checkIn: staff.shiftStart, checkOut: '', note: '' };
+          document.getElementById('editAttStaffId').value = staffId;
+          document.getElementById('editAttStaffName').textContent = `${staff.name} — ${staff.role} (${selectedDate})`;
+          document.getElementById('editAttStatus').value = rec.status === 'unmarked' ? 'present' : rec.status;
+          document.getElementById('editAttIn').value = rec.checkIn || '';
+          document.getElementById('editAttOut').value = rec.checkOut || '';
+          document.getElementById('editAttNote').value = rec.note || '';
+          openModal('modalAttendance');
+        }
+      });
+
+      document.getElementById('editAttendanceForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const staffId = document.getElementById('editAttStaffId').value;
+        const status = document.getElementById('editAttStatus').value;
+        const checkIn = document.getElementById('editAttIn').value;
+        const checkOut = document.getElementById('editAttOut').value;
+        const note = document.getElementById('editAttNote').value.trim();
+
+        if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+        state.attendance[selectedDate][staffId] = {
+          status,
+          checkIn: (status === 'leave' || status === 'absent') ? '' : checkIn,
+          checkOut: (status === 'leave' || status === 'absent') ? '' : checkOut,
+          note
+        };
+        saveState();
+        closeModal('modalAttendance');
+        renderAttendance();
+        showToast('បានធ្វើបច្ចុប្បន្នភាពវត្តមាន');
+      });
+
+      document.getElementById('staffSearch').addEventListener('input', renderStaff);
+
+      document.getElementById('btnAddStaff').addEventListener('click', () => {
+        document.getElementById('modalStaffTitle').textContent = 'បន្ថែមបុគ្គលិកថ្មី';
+        document.getElementById('staffForm').reset();
+        document.getElementById('staffId').value = '';
+        document.getElementById('staffShiftStart').value = '07:30';
+        document.getElementById('staffShiftEnd').value = '17:30';
+        document.getElementById('staffSalary').value = '280';
+        document.getElementById('staffPin').value = String(Math.floor(1000 + Math.random() * 9000));
+        document.getElementById('staffDeviceId').value = `PHN-USM${String(state.staff.length + 1).padStart(3, '0')}`;
+        openModal('modalStaff');
+      });
+
+      function renderStaff() {
+        const query = document.getElementById('staffSearch').value.trim().toLowerCase();
+        const list = state.staff.filter(s => !query || s.name.toLowerCase().includes(query) || s.role.toLowerCase().includes(query) || s.phone.includes(query));
+        const grid = document.getElementById('staffGrid');
+
+        if (list.length === 0) {
+          grid.innerHTML = `<div class="col-span-full bg-white p-8 rounded-2xl border border-slate-200 text-center text-slate-500 text-sm">រកមិនឃើញបុគ្គលិកទេ</div>`;
+          return;
+        }
+
+        grid.innerHTML = list.map(s => {
+          const initial = s.name.trim().charAt(0) || 'ប';
+          const isActive = s.status === 'active';
+          return `
+            <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col justify-between gap-4">
+              <div class="flex items-start justify-between gap-3">
+                <div class="flex items-center gap-3">
+                  <div class="w-11 h-11 rounded-full ${s.color || 'bg-slate-700'} text-white font-bold text-base flex items-center justify-center shrink-0">${escapeHtml(initial)}</div>
+                  <div>
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                      <h3 class="font-bold text-slate-900">${escapeHtml(s.name)}</h3>
+                      ${(s.isOwner || s.role === 'ថៅកែហាង') ? '<span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-200">ថៅកែហាង</span>' : ''}
+                    </div>
+                    <p class="text-xs text-slate-500">${escapeHtml(s.role)}</p>
+                  </div>
+                </div>
+                <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold ${isActive ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
+                  ${isActive ? 'កំពុងធ្វើការ' : 'អសកម្ម'}
+                </span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs bg-slate-50 p-3 rounded-xl">
+                <div>
+                  <span class="text-slate-400 block">ទូរស័ព្ទ</span>
+                  <span class="font-medium text-slate-800 tabular-nums">${escapeHtml(s.phone) || '-'}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">ម៉ោងវេន</span>
+                  <span class="font-medium text-slate-800 tabular-nums">${escapeHtml(s.shiftStart)} - ${escapeHtml(s.shiftEnd)}</span>
+                </div>
+                <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
+                  <span class="text-slate-500">កូដស្កេន (ID)</span>
+                  <span class="font-mono font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(s.id.toUpperCase())}</span>
+                </div>
+                <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
+                  <span class="text-slate-500">ទូរស័ព្ទចុះឈ្មោះ</span>
+                  <span class="font-mono text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">${escapeHtml(s.deviceId || 'មិនទាន់ចុះឈ្មោះ')}</span>
+                </div>
+                <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
+                  <span class="text-slate-500">លេខកូដ PIN</span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="staff-pin-val font-mono font-semibold text-slate-800 tracking-widest bg-white px-2 py-0.5 rounded border border-slate-200" data-pin="${escapeHtml(s.pin || '1234')}" data-revealed="false">••••</span>
+                    <button type="button" data-staff-action="toggle-pin" data-id="${s.id}" class="p-1 rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition" title="បង្ហាញ / លាក់ PIN">
+                      <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                    </button>
+                  </div>
+                </div>
+                <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
+                  <span class="text-slate-500">ប្រាក់ខែគោល</span>
+                  <span class="font-bold text-slate-900 tabular-nums">${(s.isOwner || s.role === 'ថៅកែហាង') && Number(s.salary) === 0 ? 'ម្ចាស់ហាង' : '$' + Number(s.salary).toFixed(0) + ' / ខែ'}</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-end gap-2">
+                <button type="button" data-staff-action="edit" data-id="${s.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-slate-200 text-xs font-medium text-slate-700 hover:bg-slate-50 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                  <span>កែប្រែ</span>
+                </button>
+                <button type="button" data-staff-action="delete" data-id="${s.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border border-rose-200 text-xs font-medium text-rose-600 hover:bg-rose-50 transition">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>លុប</span>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('staffGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-staff-action]');
+        if (!btn) return;
+        const action = btn.dataset.staffAction;
+        const id = btn.dataset.id;
+        const staff = state.staff.find(s => s.id === id);
+        if (!staff) return;
+
+        if (action === 'toggle-pin') {
+          const card = btn.closest('.bg-white');
+          const span = card ? card.querySelector('.staff-pin-val') : null;
+          if (span) {
+            const revealed = span.dataset.revealed === 'true';
+            span.textContent = revealed ? '••••' : span.dataset.pin;
+            span.dataset.revealed = revealed ? 'false' : 'true';
+            btn.innerHTML = `<i data-lucide="${revealed ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>`;
+            if (window.lucide) lucide.createIcons();
+          }
+          return;
+        }
+        if (action === 'edit') {
+          document.getElementById('modalStaffTitle').textContent = 'កែប្រែព័ត៌មានបុគ្គលិក';
+          document.getElementById('staffId').value = staff.id;
+          document.getElementById('staffName').value = staff.name;
+          document.getElementById('staffRole').value = staff.role;
+          document.getElementById('staffPhone').value = staff.phone;
+          document.getElementById('staffShiftStart').value = staff.shiftStart;
+          document.getElementById('staffShiftEnd').value = staff.shiftEnd;
+          document.getElementById('staffSalary').value = staff.salary;
+          document.getElementById('staffStatus').value = staff.status;
+          document.getElementById('staffPin').value = staff.pin || '';
+          document.getElementById('staffDeviceId').value = staff.deviceId || '';
+          openModal('modalStaff');
+        } else if (action === 'delete') {
+          showConfirm('លុបបុគ្គលិក?', `តើអ្នកចង់លុប "${staff.name}" ចេញពីបញ្ជីមែនទេ?`, () => {
+            state.staff = state.staff.filter(s => s.id !== id);
+            saveState();
+            renderAll();
+            showToast(`បានលុប ${staff.name}`);
+          });
+        }
+      });
+
+      document.getElementById('staffForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const id = document.getElementById('staffId').value;
+        const payload = {
+          name: document.getElementById('staffName').value.trim(),
+          role: document.getElementById('staffRole').value.trim(),
+          phone: document.getElementById('staffPhone').value.trim(),
+          shiftStart: document.getElementById('staffShiftStart').value,
+          shiftEnd: document.getElementById('staffShiftEnd').value,
+          salary: document.getElementById('staffSalary').value === '' ? 0 : Math.max(0, Number(document.getElementById('staffSalary').value)),
+          status: document.getElementById('staffStatus').value,
+          pin: document.getElementById('staffPin').value.trim(),
+          deviceId: document.getElementById('staffDeviceId').value.trim()
+        };
+        if (!/^\d{4}$/.test(payload.pin)) {
+          showToast('សូមបញ្ចូលលេខកូដ PIN ជាលេខ ៤ ខ្ទង់', 'error');
+          return;
+        }
+
+        const colors = ['bg-amber-500', 'bg-sky-600', 'bg-emerald-600', 'bg-indigo-600', 'bg-rose-600', 'bg-teal-600'];
+
+        if (id) {
+          const idx = state.staff.findIndex(s => s.id === id);
+          if (idx !== -1) state.staff[idx] = { ...state.staff[idx], ...payload };
+          showToast('បានកែប្រែព័ត៌មានបុគ្គលិក');
+        } else {
+          state.staff.push({
+            id: `usm-${String(state.staff.length + 1).padStart(3, '0')}`,
+            color: colors[state.staff.length % colors.length],
+            ...payload
+          });
+          showToast('បានបន្ថែមបុគ្គលិកថ្មី');
+        }
+        saveState();
+        closeModal('modalStaff');
+        renderAll();
+      });
+
+      document.getElementById('reqDate').value = DEFAULT_TODAY;
+      document.getElementById('reqType').addEventListener('change', (e) => {
+        const isLeave = e.target.value === 'leave';
+        document.getElementById('leaveSubTypeWrap').classList.toggle('hidden', !isLeave);
+        document.getElementById('otHoursWrap').classList.toggle('hidden', isLeave);
+      });
+      document.getElementById('reqFilterStatus').addEventListener('change', renderLeaveRequests);
+
+      function populateStaffSelect() {
+        const sel = document.getElementById('reqStaffId');
+        sel.innerHTML = state.staff.filter(s => s.status === 'active').map(s =>
+          `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.role)})</option>`
+        ).join('');
+      }
+
+      document.getElementById('leaveOtForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const type = document.getElementById('reqType').value;
+        const staffId = document.getElementById('reqStaffId').value;
+        const date = document.getElementById('reqDate').value;
+        const leaveKind = document.getElementById('reqLeaveKind').value;
+        const otHours = Number(document.getElementById('reqOtHours').value) || 0;
+        const reason = document.getElementById('reqReason').value.trim();
+
+        if (!staffId || !date) return;
+
+        state.requests.unshift({
+          id: 'r' + Date.now(),
+          type,
+          staffId,
+          date,
+          leaveKind: type === 'leave' ? leaveKind : '',
+          otHours: type === 'ot' ? otHours : 0,
+          reason: reason || (type === 'leave' ? leaveKind : `ថែមម៉ោង ${otHours}h`),
+          status: 'pending'
+        });
+
+        saveState();
+        document.getElementById('reqReason').value = '';
+        renderLeaveRequests();
+        updatePendingBadge();
+        showToast('បានបញ្ជូនសំណើដោយជោគជ័យ');
+      });
+
+      function updatePendingBadge() {
+        const pending = state.requests.filter(r => r.status === 'pending').length;
+        const badge = document.getElementById('pendingBadge');
+        badge.textContent = pending;
+        badge.classList.toggle('hidden', pending === 0);
+      }
+
+      function renderLeaveRequests() {
+        populateStaffSelect();
+        updatePendingBadge();
+        const filter = document.getElementById('reqFilterStatus').value;
+        const list = state.requests.filter(r => filter === 'all' || r.status === filter);
+        const container = document.getElementById('requestsList');
+
+        if (list.length === 0) {
+          container.innerHTML = `<div class="py-8 text-center text-slate-500 text-sm">មិនមានសំណើក្នុងបញ្ជីទេ</div>`;
+          return;
+        }
+
+        container.innerHTML = list.map(r => {
+          const staff = state.staff.find(s => s.id === r.staffId);
+          const staffName = staff ? staff.name : 'បុគ្គលិក';
+          const isLeave = r.type === 'leave';
+          const statusBadge = r.status === 'approved'
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700">អនុម័តរួច</span>'
+            : r.status === 'rejected'
+              ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-rose-50 text-rose-700">បដិសេធ</span>'
+              : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-700">រង់ចាំអនុម័ត</span>';
+
+          return `
+            <div class="p-4 rounded-xl border border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="font-bold text-slate-900 text-sm">${escapeHtml(staffName)}</span>
+                  <span class="px-2 py-0.5 rounded-md text-xs font-medium ${isLeave ? 'bg-sky-100 text-sky-800' : 'bg-indigo-100 text-indigo-800'}">
+                    ${isLeave ? escapeHtml(r.leaveKind) : `ថែមម៉ោង ${r.otHours} ម៉ោង`}
+                  </span>
+                  ${statusBadge}
+                </div>
+                <div class="text-xs text-slate-600">កាលបរិច្ឆេទ៖ <span class="font-medium tabular-nums">${escapeHtml(r.date)}</span> • ${escapeHtml(r.reason)}</div>
+              </div>
+              ${r.status === 'pending' ? `
+                <div class="flex items-center gap-2">
+                  <button type="button" data-req-action="approve" data-id="${r.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">អនុម័ត</button>
+                  <button type="button" data-req-action="reject" data-id="${r.id}" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition">បដិសេធ</button>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('requestsList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-req-action]');
+        if (!btn) return;
+        const action = btn.dataset.reqAction;
+        const id = btn.dataset.id;
+        const req = state.requests.find(r => r.id === id);
+        if (!req) return;
+
+        req.status = action === 'approve' ? 'approved' : 'rejected';
+        if (action === 'approve' && req.type === 'leave') {
+          if (!state.attendance[req.date]) state.attendance[req.date] = {};
+          state.attendance[req.date][req.staffId] = {
+            status: 'leave',
+            checkIn: '',
+            checkOut: '',
+            note: req.leaveKind || 'សុំច្បាប់'
+          };
+        }
+        saveState();
+        renderAll();
+        showToast(action === 'approve' ? 'បានអនុម័តសំណើ' : 'បានបដិសេធសំណើ');
+      });
+
+      const reportMonthInput = document.getElementById('reportMonth');
+      reportMonthInput.value = DEFAULT_TODAY.slice(0, 7);
+      reportMonthInput.addEventListener('change', renderReport);
+
+      function getMonthlyStats(monthStr) {
+        const stats = {};
+        state.staff.forEach(s => {
+          stats[s.id] = { staff: s, present: 0, late: 0, leave: 0, absent: 0, otHours: 0 };
+        });
+
+        Object.entries(state.attendance).forEach(([date, dayMap]) => {
+          if (!date.startsWith(monthStr)) return;
+          Object.entries(dayMap).forEach(([staffId, rec]) => {
+            if (!stats[staffId]) return;
+            if (rec.status === 'present') stats[staffId].present++;
+            else if (rec.status === 'late') stats[staffId].late++;
+            else if (rec.status === 'leave') stats[staffId].leave++;
+            else if (rec.status === 'absent') stats[staffId].absent++;
+          });
+        });
+
+        state.requests.forEach(r => {
+          if (r.type === 'ot' && r.status === 'approved' && r.date.startsWith(monthStr) && stats[r.staffId]) {
+            stats[r.staffId].otHours += Number(r.otHours) || 0;
+          }
+        });
+
+        return Object.values(stats);
+      }
+
+      function renderReport() {
+        const monthStr = reportMonthInput.value || DEFAULT_TODAY.slice(0, 7);
+        const rows = getMonthlyStats(monthStr);
+
+        let totPresent = 0, totLate = 0, totLeave = 0, totAbsent = 0;
+        const tbody = document.getElementById('reportTableBody');
+
+        tbody.innerHTML = rows.map(r => {
+          totPresent += r.present;
+          totLate += r.late;
+          totLeave += r.leave;
+          totAbsent += r.absent;
+
+          const dailyRate = r.staff.salary / 26;
+          const deduction = (r.absent * dailyRate) + (r.late * 2);
+          const otPay = r.otHours * 2.5;
+          const estPay = Math.max(0, r.staff.salary - deduction + otPay);
+
+          return `
+            <tr class="hover:bg-slate-50/70">
+              <td class="py-3 px-4">
+                <div class="font-semibold text-slate-900">${escapeHtml(r.staff.name)}</div>
+                <div class="text-xs text-slate-500">${escapeHtml(r.staff.role)}</div>
+              </td>
+              <td class="py-3 px-3 text-center font-semibold text-emerald-600 tabular-nums">${r.present}</td>
+              <td class="py-3 px-3 text-center font-semibold text-amber-600 tabular-nums">${r.late}</td>
+              <td class="py-3 px-3 text-center font-semibold text-sky-600 tabular-nums">${r.leave}</td>
+              <td class="py-3 px-3 text-center font-semibold text-rose-600 tabular-nums">${r.absent}</td>
+              <td class="py-3 px-3 text-center font-semibold text-indigo-600 tabular-nums">${r.otHours}h</td>
+              <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums">${(r.staff.isOwner || r.staff.role === 'ថៅកែហាង') && Number(r.staff.salary) === 0 ? 'ថៅកែហាង' : '$' + estPay.toFixed(2)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        const ctx = document.getElementById('monthlyChart').getContext('2d');
+        if (chartInstance) chartInstance.destroy();
+        chartInstance = new Chart(ctx, {
+          type: 'doughnut',
+          data: {
+            labels: ['មកធ្វើការ', 'មកយឺត', 'សុំច្បាប់', 'អវត្តមាន'],
+            datasets: [{
+              data: [totPresent, totLate, totLeave, totAbsent],
+              backgroundColor: ['#10b981', '#f59e0b', '#0ea5e9', '#f43f5e'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: {
+                position: 'bottom',
+                labels: {
+                  font: { family: "'Noto Sans Khmer', 'Inter', sans-serif", size: 12 },
+                  padding: 14
+                }
+              }
+            }
+          }
+        });
+      }
+
+      document.getElementById('btnExportCsv').addEventListener('click', () => {
+        const monthStr = reportMonthInput.value || DEFAULT_TODAY.slice(0, 7);
+        const rows = getMonthlyStats(monthStr);
+        const headers = ['ឈ្មោះបុគ្គលិក', 'តួនាទី', 'មកធ្វើការ', 'មកយឺត', 'សុំច្បាប់', 'អវត្តមាន', 'ថែមម៉ោង(ម៉ោង)', 'ប្រាក់ខែគោល($)', 'ប្រាក់ខែប៉ាន់ស្មាន($)'];
+        const csvRows = [headers.join(',')];
+
+        rows.forEach(r => {
+          const dailyRate = r.staff.salary / 26;
+          const estPay = Math.max(0, r.staff.salary - (r.absent * dailyRate + r.late * 2) + (r.otHours * 2.5));
+          csvRows.push([
+            `"${r.staff.name}"`,
+            `"${r.staff.role}"`,
+            r.present,
+            r.late,
+            r.leave,
+            r.absent,
+            r.otHours,
+            r.staff.salary,
+            estPay.toFixed(2)
+          ].join(','));
+        });
+
+        const blob = new Blob(['\uFEFF' + csvRows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `attendance_report_${monthStr}.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`បានទាញយករបាយការណ៍ខែ ${monthStr}`);
+      });
+
+      // SCAN CHECK-IN / CHECK-OUT LOGIC
+      let cameraStream = null;
+
+      function playScanBeep(isSuccess = true) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(isSuccess ? 880 : 320, ctx.currentTime);
+          gain.gain.setValueAtTime(0.08, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.16);
+        } catch (e) {}
+      }
+
+      function stopScanCamera() {
+        if (cameraStream) {
+          cameraStream.getTracks().forEach(t => t.stop());
+          cameraStream = null;
+        }
+        const video = document.getElementById('scanVideo');
+        if (video) {
+          video.srcObject = null;
+          video.classList.add('hidden');
+        }
+        const ph = document.getElementById('scanCameraPlaceholder');
+        if (ph) ph.classList.remove('hidden');
+      }
+
+      function renderScanQuickList() {
+        const container = document.getElementById('scanQuickList');
+        const dateBadge = document.getElementById('scanDateBadge');
+        if (dateBadge) dateBadge.textContent = selectedDate;
+        const dayRecords = state.attendance[selectedDate] || {};
+        const activeStaff = state.staff.filter(s => s.status === 'active');
+
+        container.innerHTML = activeStaff.map(s => {
+          const rec = dayRecords[s.id];
+          let stepLabel = 'ស្កេនចូល';
+          let pillClass = 'border-slate-200 hover:border-emerald-400 hover:bg-emerald-50/60';
+          if (rec && rec.checkIn && !rec.checkOut) {
+            stepLabel = 'ស្កេនចេញ';
+            pillClass = 'border-amber-300 bg-amber-50/70 hover:bg-amber-100/70';
+          } else if (rec && rec.checkIn && rec.checkOut) {
+            stepLabel = 'រួចរាល់';
+            pillClass = 'border-emerald-200 bg-emerald-50/50 opacity-80';
+          } else if (rec && (rec.status === 'leave' || rec.status === 'absent')) {
+            stepLabel = rec.status === 'leave' ? 'សុំច្បាប់' : 'អវត្តមាន';
+            pillClass = 'border-slate-200 bg-slate-50 opacity-75';
+          }
+          return `
+            <button type="button" data-scan-staff="${s.id}" class="text-left p-2.5 rounded-xl border ${pillClass} transition flex flex-col gap-0.5">
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(s.name)}</span>
+                <span class="text-[10px] font-mono text-slate-500">${escapeHtml(s.id.toUpperCase())}</span>
+              </div>
+              <span class="text-[11px] font-medium text-slate-600">${stepLabel}</span>
+            </button>
+          `;
+        }).join('');
+      }
+
+      let pendingPinStaff = null;
+      let pinBuffer = '';
+      let pinAttempts = {};
+      let pinLockUntil = {};
+      let pinLockTimer = null;
+
+      function updatePinDots() {
+        const dots = document.querySelectorAll('#pinDots .pin-dot');
+        dots.forEach((dot, i) => {
+          if (i < pinBuffer.length) {
+            dot.classList.remove('bg-white', 'border-slate-400');
+            dot.classList.add('bg-slate-900', 'border-slate-900', 'scale-110');
+          } else {
+            dot.classList.remove('bg-slate-900', 'border-slate-900', 'scale-110');
+            dot.classList.add('bg-white', 'border-slate-400');
+          }
+        });
+      }
+
+      function clearPinPanel() {
+        pendingPinStaff = null;
+        pinBuffer = '';
+        if (pinLockTimer) {
+          clearInterval(pinLockTimer);
+          pinLockTimer = null;
+        }
+        document.getElementById('scanPinPanel').classList.add('hidden');
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        updatePinDots();
+      }
+
+      function showPinLockMessage(staffId) {
+        const errEl = document.getElementById('pinErrorMsg');
+        const update = () => {
+          const remain = Math.ceil(((pinLockUntil[staffId] || 0) - Date.now()) / 1000);
+          if (remain <= 0) {
+            clearInterval(pinLockTimer);
+            pinLockTimer = null;
+            errEl.classList.add('hidden');
+            return;
+          }
+          errEl.textContent = `បញ្ចូលខុសច្រើនដង! សូមរង់ចាំ ${remain} វិនាទី`;
+          errEl.classList.remove('hidden');
+        };
+        update();
+        if (pinLockTimer) clearInterval(pinLockTimer);
+        pinLockTimer = setInterval(update, 500);
+      }
+
+      function completeScanAttendance(staff) {
+        const banner = document.getElementById('scanResultBanner');
+        if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+        const existing = state.attendance[selectedDate][staff.id];
+        const nowStr = getNowTimeStr();
+
+        if (!existing || (!existing.checkIn && existing.status !== 'leave' && existing.status !== 'absent')) {
+          const shiftMin = toMinutes(staff.shiftStart);
+          const nowMin = toMinutes(nowStr);
+          const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+          state.attendance[selectedDate][staff.id] = {
+            status: isLate ? 'late' : 'present',
+            checkIn: nowStr,
+            checkOut: '',
+            note: isLate ? `ស្កេនចូលយឺត ${nowMin - shiftMin} នាទី (PIN • ${document.getElementById('simDistanceSlider').value}m)` : `ស្កេនចូលទាន់ម៉ោង (PIN • ${document.getElementById('simDistanceSlider').value}m)`
+          };
+          playScanBeep(true);
+          banner.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm';
+          banner.innerHTML = `<div class="font-bold">${escapeHtml(staff.name)} — ស្កេនចូលធ្វើការជោគជ័យ!</div><div class="text-xs mt-0.5">ម៉ោងចូល៖ <span class="font-semibold tabular-nums">${nowStr}</span> (${isLate ? 'មកយឺត' : 'ទាន់ម៉ោង'}) • ផ្ទៀងផ្ទាត់ PIN រួចរាល់</div>`;
+          showToast(`${staff.name} ស្កេនចូលម៉ោង ${nowStr}`);
+        } else if (existing.checkIn && !existing.checkOut) {
+          existing.checkOut = nowStr;
+          playScanBeep(true);
+          const hrs = calcWorkedHours(existing.checkIn, nowStr);
+          banner.className = 'p-3.5 rounded-xl border border-amber-200 bg-amber-50 text-amber-950 text-sm';
+          banner.innerHTML = `<div class="font-bold">${escapeHtml(staff.name)} — ស្កេនចេញពីធ្វើការជោគជ័យ!</div><div class="text-xs mt-0.5">ម៉ោងចេញ៖ <span class="font-semibold tabular-nums">${nowStr}</span>${hrs ? ` • សរុប ${hrs} ម៉ោង` : ''} • ផ្ទៀងផ្ទាត់ PIN រួចរាល់</div>`;
+          showToast(`${staff.name} ស្កេនចេញម៉ោង ${nowStr}`);
+        }
+
+        banner.classList.remove('hidden');
+        saveState();
+        renderAttendance();
+        renderScanQuickList();
+      }
+
+      function verifyPinInput() {
+        if (!pendingPinStaff || pinBuffer.length !== 4) return;
+        const staff = pendingPinStaff;
+        const now = Date.now();
+        if (pinLockUntil[staff.id] && now < pinLockUntil[staff.id]) {
+          pinBuffer = '';
+          updatePinDots();
+          showPinLockMessage(staff.id);
+          return;
+        }
+
+        const expectedPin = String(staff.pin || '1234');
+        const errEl = document.getElementById('pinErrorMsg');
+
+        if (pinBuffer === expectedPin) {
+          pinAttempts[staff.id] = 0;
+          pinLockUntil[staff.id] = 0;
+          clearPinPanel();
+          completeScanAttendance(staff);
+        } else {
+          playScanBeep(false);
+          pinAttempts[staff.id] = (pinAttempts[staff.id] || 0) + 1;
+          pinBuffer = '';
+          updatePinDots();
+          if (pinAttempts[staff.id] >= 3) {
+            pinAttempts[staff.id] = 0;
+            pinLockUntil[staff.id] = Date.now() + 10000;
+            showPinLockMessage(staff.id);
+          } else {
+            const left = 3 - pinAttempts[staff.id];
+            errEl.textContent = `លេខកូដ PIN មិនត្រឹមត្រូវទេ (នៅសល់ ${left} ដង)`;
+            errEl.classList.remove('hidden');
+          }
+        }
+      }
+
+      function handlePinKey(key) {
+        if (!pendingPinStaff) return;
+        const now = Date.now();
+        if (pinLockUntil[pendingPinStaff.id] && now < pinLockUntil[pendingPinStaff.id]) {
+          showPinLockMessage(pendingPinStaff.id);
+          return;
+        }
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        if (key === 'clear') {
+          pinBuffer = '';
+        } else if (key === 'back') {
+          pinBuffer = pinBuffer.slice(0, -1);
+        } else if (/^\d$/.test(key) && pinBuffer.length < 4) {
+          pinBuffer += key;
+        }
+        updatePinDots();
+        if (pinBuffer.length === 4) {
+          setTimeout(verifyPinInput, 120);
+        }
+      }
+
+      function processScanCode(rawCode) {
+        const code = String(rawCode || '').trim().toLowerCase();
+        const banner = document.getElementById('scanResultBanner');
+        if (!code) return;
+
+        const cleanPhone = code.replace(/\s+/g, '');
+        const staff = state.staff.find(s => {
+          if (s.status !== 'active') return false;
+          const sid = s.id.toLowerCase();
+          const sphone = (s.phone || '').replace(/\s+/g, '');
+          return sid === code ||
+            (cleanPhone.length > 0 && sphone.length > 0 && sphone === cleanPhone) ||
+            s.name.toLowerCase() === code;
+        });
+
+        if (!staff) {
+          clearPinPanel();
+          playScanBeep(false);
+          banner.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm';
+          banner.innerHTML = `<div class="font-semibold">រកមិនឃើញកូដបុគ្គលិក "${escapeHtml(rawCode)}"</div><div class="text-xs mt-0.5">សូមពិនិត្យអត្តលេខ (ឧ. USM-001 ដល់ USM-009) ម្តងទៀត។</div>`;
+          banner.classList.remove('hidden');
+          return;
+        }
+
+        if (!state.attendance[selectedDate]) state.attendance[selectedDate] = {};
+        const existing = state.attendance[selectedDate][staff.id];
+
+        if (existing && (existing.status === 'leave' || existing.status === 'absent' || (existing.checkIn && existing.checkOut))) {
+          clearPinPanel();
+          playScanBeep(false);
+          banner.className = 'p-3.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-800 text-sm';
+          if (existing.status === 'leave' || existing.status === 'absent') {
+            banner.innerHTML = `<div class="font-bold">${escapeHtml(staff.name)} — ${existing.status === 'leave' ? 'កំពុងសុំច្បាប់' : 'អវត្តមាន'}</div><div class="text-xs mt-0.5">មិនអាចស្កេនចូល-ចេញបានទេ សូមទាក់ទងអ្នកគ្រប់គ្រង។</div>`;
+          } else {
+            banner.innerHTML = `<div class="font-bold">${escapeHtml(staff.name)} — បានកត់ត្រាវត្តមានរួចរាល់ហើយ</div><div class="text-xs mt-0.5">ចូល៖ ${existing.checkIn || '--:--'} • ចេញ៖ ${existing.checkOut || '--:--'}</div>`;
+          }
+          banner.classList.remove('hidden');
+          return;
+        }
+
+        // Enforce Registered Device + Shop Wi-Fi + Geofence Distance (20-50m)
+        const secCheck = evaluateSecurityChecks();
+        if (!secCheck.ok) {
+          clearPinPanel();
+          playScanBeep(false);
+          banner.className = 'p-3.5 rounded-xl border border-rose-200 bg-rose-50 text-rose-800 text-sm space-y-1';
+          banner.innerHTML = `<div class="font-bold">មិនអនុញ្ញាតឲ្យស្កេន (${escapeHtml(staff.name)})</div><ul class="text-xs list-disc pl-4 space-y-0.5">${secCheck.errors.map(err => `<li>${escapeHtml(err)}</li>`).join('')}</ul>`;
+          banner.classList.remove('hidden');
+          return;
+        }
+
+        // Open personal PIN verification panel
+        banner.classList.add('hidden');
+        pendingPinStaff = staff;
+        pinBuffer = '';
+        updatePinDots();
+        const isCheckout = Boolean(existing && existing.checkIn && !existing.checkOut);
+        document.getElementById('pinStaffName').textContent = `${staff.name} (${staff.role})`;
+        document.getElementById('pinActionLabel').textContent = isCheckout
+          ? 'សូមបញ្ចូល PIN ៤ ខ្ទង់ដើម្បី «ស្កេនចេញ»'
+          : 'សូមបញ្ចូល PIN ៤ ខ្ទង់ដើម្បី «ស្កេនចូល»';
+        document.getElementById('pinErrorMsg').classList.add('hidden');
+        document.getElementById('scanPinPanel').classList.remove('hidden');
+        if (pinLockUntil[staff.id] && Date.now() < pinLockUntil[staff.id]) {
+          showPinLockMessage(staff.id);
+        }
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('pinKeypad').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-pin-key]');
+        if (!btn) return;
+        handlePinKey(btn.dataset.pinKey);
+      });
+
+      document.getElementById('btnCancelPin').addEventListener('click', () => {
+        clearPinPanel();
+        document.getElementById('scanCodeInput').focus();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        const modal = document.getElementById('modalScan');
+        const panel = document.getElementById('scanPinPanel');
+        if (modal.classList.contains('hidden') || panel.classList.contains('hidden')) return;
+        if (document.activeElement && document.activeElement.id === 'scanCodeInput') return;
+        if (/^\d$/.test(e.key)) {
+          e.preventDefault();
+          handlePinKey(e.key);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          handlePinKey('back');
+        } else if (e.key === 'Escape') {
+          clearPinPanel();
+        }
+      });
+
+      document.getElementById('btnOpenScan').addEventListener('click', () => {
+        clearPinPanel();
+        document.getElementById('scanResultBanner').classList.add('hidden');
+        document.getElementById('scanCodeInput').value = '';
+        syncSecurityUi();
+        renderScanQuickList();
+        openModal('modalScan');
+        setTimeout(() => document.getElementById('scanCodeInput').focus(), 100);
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btnCloseScan').addEventListener('click', () => {
+        clearPinPanel();
+        stopScanCamera();
+        closeModal('modalScan');
+      });
+
+      document.getElementById('btnToggleCamera').addEventListener('click', async () => {
+        const video = document.getElementById('scanVideo');
+        const ph = document.getElementById('scanCameraPlaceholder');
+        const msg = document.getElementById('scanCameraMsg');
+        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+          msg.textContent = 'កម្មវិធីរុករកមិនគាំទ្រកាមេរ៉ាទេ សូមប្រើកូដស្កេនខាងក្រោម។';
+          return;
+        }
+        try {
+          cameraStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+          video.srcObject = cameraStream;
+          video.classList.remove('hidden');
+          ph.classList.add('hidden');
+        } catch (err) {
+          msg.textContent = 'មិនអាចបើកកាមេរ៉ាបានទេ (សូមអនុញ្ញាតសិទ្ធិកាមេរ៉ា ឬ ប្រើកាតខាងក្រោម)។';
+        }
+      });
+
+      document.getElementById('scanCodeForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('scanCodeInput');
+        processScanCode(input.value);
+        input.value = '';
+        input.focus();
+      });
+
+      document.getElementById('scanQuickList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-scan-staff]');
+        if (!btn) return;
+        processScanCode(btn.dataset.scanStaff);
+      });
+
+      // LEAVE CALENDAR LOGIC
+      let calSelectedDate = DEFAULT_TODAY;
+      const calMonthInput = document.getElementById('calendarMonth');
+      calMonthInput.value = DEFAULT_TODAY.slice(0, 7);
+
+      function getDateEvents(dateStr, staffFilterId) {
+        const events = [];
+        const seen = new Set();
+
+        // Attendance leave/absent entries
+        const dayAtt = state.attendance[dateStr] || {};
+        Object.entries(dayAtt).forEach(([staffId, rec]) => {
+          if (staffFilterId !== 'all' && staffId !== staffFilterId) return;
+          if (rec.status === 'leave' || rec.status === 'absent') {
+            const staff = state.staff.find(s => s.id === staffId);
+            if (!staff) return;
+            events.push({
+              key: `${staffId}-${rec.status}`,
+              staffId,
+              staffName: staff.name,
+              kind: rec.status === 'leave' ? 'leave' : 'absent',
+              label: rec.note || (rec.status === 'leave' ? 'សុំច្បាប់' : 'អវត្តមាន'),
+              reqId: null,
+              status: 'approved'
+            });
+            seen.add(`${staffId}-leave`);
+          }
+        });
+
+        // Requests entries (pending or approved leave)
+        state.requests.forEach(r => {
+          if (r.type !== 'leave' || r.date !== dateStr || r.status === 'rejected') return;
+          if (staffFilterId !== 'all' && r.staffId !== staffFilterId) return;
+          if (r.status === 'approved' && seen.has(`${r.staffId}-leave`)) return;
+          const staff = state.staff.find(s => s.id === r.staffId);
+          if (!staff) return;
+          events.push({
+            key: `req-${r.id}`,
+            staffId: r.staffId,
+            staffName: staff.name,
+            kind: r.status === 'pending' ? 'pending' : 'leave',
+            label: r.reason || r.leaveKind || 'សុំច្បាប់',
+            reqId: r.id,
+            status: r.status
+          });
+        });
+
+        return events;
+      }
+
+      function populateCalendarStaffSelects() {
+        const filterSel = document.getElementById('calendarStaffFilter');
+        const prevFilter = filterSel.value || 'all';
+        filterSel.innerHTML = `<option value="all">បុគ្គលិកទាំងអស់</option>` +
+          state.staff.filter(s => s.status === 'active').map(s =>
+            `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.id.toUpperCase())})</option>`
+          ).join('');
+        if ([...filterSel.options].some(o => o.value === prevFilter)) filterSel.value = prevFilter;
+
+        const quickSel = document.getElementById('calQuickStaffId');
+        const prevQuick = quickSel.value;
+        quickSel.innerHTML = state.staff.filter(s => s.status === 'active').map(s =>
+          `<option value="${s.id}">${escapeHtml(s.name)} (${escapeHtml(s.id.toUpperCase())})</option>`
+        ).join('');
+        if (prevQuick && [...quickSel.options].some(o => o.value === prevQuick)) quickSel.value = prevQuick;
+      }
+
+      function renderCalendarDayDetail() {
+        document.getElementById('calDetailDate').textContent = calSelectedDate;
+        const staffFilterId = document.getElementById('calendarStaffFilter').value || 'all';
+        const events = getDateEvents(calSelectedDate, staffFilterId);
+        const container = document.getElementById('calDetailList');
+
+        if (events.length === 0) {
+          container.innerHTML = `<div class="p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs text-slate-500 text-center">មិនមានបុគ្គលិកឈប់សម្រាកនៅថ្ងៃនេះទេ</div>`;
+          return;
+        }
+
+        container.innerHTML = events.map(ev => {
+          const styleMap = {
+            leave: 'bg-sky-50 border-sky-200 text-sky-900',
+            pending: 'bg-amber-50 border-amber-200 text-amber-950',
+            absent: 'bg-rose-50 border-rose-200 text-rose-900'
+          };
+          const tagMap = {
+            leave: 'សុំច្បាប់',
+            pending: 'រង់ចាំអនុម័ត',
+            absent: 'អវត្តមាន'
+          };
+          return `
+            <div class="p-2.5 rounded-xl border ${styleMap[ev.kind]} space-y-1.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs">${escapeHtml(ev.staffName)}</span>
+                <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white/80">${tagMap[ev.kind]}</span>
+              </div>
+              <div class="text-[11px] opacity-85">${escapeHtml(ev.label)}</div>
+              ${ev.kind === 'pending' && ev.reqId ? `
+                <div class="flex items-center gap-1.5 pt-1">
+                  <button type="button" data-cal-action="approve" data-req-id="${ev.reqId}" class="px-2 py-1 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[10px] font-semibold">អនុម័ត</button>
+                  <button type="button" data-cal-action="reject" data-req-id="${ev.reqId}" class="px-2 py-1 rounded-md bg-white border border-rose-200 text-rose-600 text-[10px] font-semibold">បដិសេធ</button>
+                </div>
+              ` : `
+                <div class="flex justify-end pt-0.5">
+                  <button type="button" data-cal-action="remove-att" data-staff-id="${ev.staffId}" class="text-[10px] text-rose-600 hover:underline">លុបថ្ងៃឈប់</button>
+                </div>
+              `}
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderCalendar() {
+        populateCalendarStaffSelects();
+        const monthVal = calMonthInput.value || DEFAULT_TODAY.slice(0, 7);
+        const [year, month] = monthVal.split('-').map(Number);
+        const staffFilterId = document.getElementById('calendarStaffFilter').value || 'all';
+
+        const firstDay = new Date(year, month - 1, 1);
+        const startWeekday = firstDay.getDay(); // 0 = Sun
+        const daysInMonth = new Date(year, month, 0).getDate();
+
+        let statLeave = 0, statPending = 0, statAbsent = 0;
+        const cells = [];
+
+        // Leading blanks
+        for (let i = 0; i < startWeekday; i++) {
+          cells.push(`<div class="min-h-[84px] sm:min-h-[96px] bg-slate-50/60 p-1.5"></div>`);
+        }
+
+        for (let day = 1; day <= daysInMonth; day++) {
+          const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const events = getDateEvents(dateStr, staffFilterId);
+          events.forEach(ev => {
+            if (ev.kind === 'leave') statLeave++;
+            else if (ev.kind === 'pending') statPending++;
+            else if (ev.kind === 'absent') statAbsent++;
+          });
+
+          const isToday = dateStr === DEFAULT_TODAY;
+          const isSelected = dateStr === calSelectedDate;
+          const visible = events.slice(0, 3);
+          const extra = events.length - visible.length;
+
+          const pills = visible.map(ev => {
+            const cls = ev.kind === 'leave'
+              ? 'bg-sky-100 text-sky-800'
+              : ev.kind === 'pending'
+                ? 'bg-amber-100 text-amber-800'
+                : 'bg-rose-100 text-rose-800';
+            return `<div class="truncate px-1.5 py-0.5 rounded text-[10px] font-semibold ${cls}">${escapeHtml(ev.staffName)}</div>`;
+          }).join('');
+
+          cells.push(`
+            <button type="button" data-cal-date="${dateStr}" class="text-left min-h-[84px] sm:min-h-[96px] p-1.5 flex flex-col gap-1 transition hover:bg-amber-50/40 ${isSelected ? 'bg-amber-50/70 ring-2 ring-inset ring-amber-400' : 'bg-white'}">
+              <div class="flex items-center justify-between">
+                <span class="w-6 h-6 rounded-full text-xs font-semibold tabular-nums flex items-center justify-center ${isToday ? 'bg-slate-900 text-amber-400' : 'text-slate-700'}">${day}</span>
+                ${events.length > 0 ? `<span class="text-[10px] font-bold text-slate-400">${events.length}</span>` : ''}
+              </div>
+              <div class="space-y-0.5 w-full">
+                ${pills}
+                ${extra > 0 ? `<div class="text-[10px] font-semibold text-slate-500 px-1">+${extra} នាក់</div>` : ''}
+              </div>
+            </button>
+          `);
+        }
+
+        // Trailing blanks to complete row
+        const totalCells = startWeekday + daysInMonth;
+        const remainder = totalCells % 7;
+        if (remainder > 0) {
+          for (let i = 0; i < 7 - remainder; i++) {
+            cells.push(`<div class="min-h-[84px] sm:min-h-[96px] bg-slate-50/60 p-1.5"></div>`);
+          }
+        }
+
+        document.getElementById('calendarGrid').innerHTML = cells.join('');
+        document.getElementById('calStatLeave').textContent = statLeave;
+        document.getElementById('calStatPending').textContent = statPending;
+        document.getElementById('calStatAbsent').textContent = statAbsent;
+        renderCalendarDayDetail();
+      }
+
+      function shiftCalendarMonth(delta) {
+        const [y, m] = (calMonthInput.value || DEFAULT_TODAY.slice(0, 7)).split('-').map(Number);
+        const d = new Date(y, m - 1 + delta, 1);
+        calMonthInput.value = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+        renderCalendar();
+      }
+
+      document.getElementById('btnCalPrev').addEventListener('click', () => shiftCalendarMonth(-1));
+      document.getElementById('btnCalNext').addEventListener('click', () => shiftCalendarMonth(1));
+      document.getElementById('btnCalToday').addEventListener('click', () => {
+        calMonthInput.value = DEFAULT_TODAY.slice(0, 7);
+        calSelectedDate = DEFAULT_TODAY;
+        renderCalendar();
+      });
+      calMonthInput.addEventListener('change', renderCalendar);
+      document.getElementById('calendarStaffFilter').addEventListener('change', renderCalendar);
+
+      document.getElementById('calendarGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cal-date]');
+        if (!btn) return;
+        calSelectedDate = btn.dataset.calDate;
+        renderCalendar();
+      });
+
+      document.getElementById('calDetailList').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-cal-action]');
+        if (!btn) return;
+        const action = btn.dataset.calAction;
+        if (action === 'approve' || action === 'reject') {
+          const req = state.requests.find(r => r.id === btn.dataset.reqId);
+          if (!req) return;
+          req.status = action === 'approve' ? 'approved' : 'rejected';
+          if (action === 'approve') {
+            if (!state.attendance[req.date]) state.attendance[req.date] = {};
+            state.attendance[req.date][req.staffId] = {
+              status: 'leave',
+              checkIn: '',
+              checkOut: '',
+              note: req.leaveKind || 'សុំច្បាប់'
+            };
+          }
+          saveState();
+          renderAll();
+          showToast(action === 'approve' ? 'បានអនុម័តថ្ងៃឈប់' : 'បានបដិសេធសំណើ');
+        } else if (action === 'remove-att') {
+          const sid = btn.dataset.staffId;
+          if (state.attendance[calSelectedDate] && state.attendance[calSelectedDate][sid]) {
+            delete state.attendance[calSelectedDate][sid];
+          }
+          saveState();
+          renderAll();
+          showToast('បានលុបថ្ងៃឈប់');
+        }
+      });
+
+      document.getElementById('calQuickLeaveForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const staffId = document.getElementById('calQuickStaffId').value;
+        const kind = document.getElementById('calQuickKind').value;
+        const note = document.getElementById('calQuickNote').value.trim();
+        if (!staffId) return;
+
+        if (!state.attendance[calSelectedDate]) state.attendance[calSelectedDate] = {};
+        if (kind === 'absent') {
+          state.attendance[calSelectedDate][staffId] = { status: 'absent', checkIn: '', checkOut: '', note: note || 'អវត្តមាន' };
+        } else {
+          state.attendance[calSelectedDate][staffId] = { status: 'leave', checkIn: '', checkOut: '', note: note || kind };
+        }
+        document.getElementById('calQuickNote').value = '';
+        saveState();
+        renderAll();
+        showToast('បានកត់ត្រាថ្ងៃឈប់នៅលើប្រតិទិន');
+      });
+
+      // QR CODE TAB LOGIC (DYNAMIC SHOP QR + EMPLOYEE CARDS)
+      let qrSecondsLeft = 30;
+      let qrTimerId = null;
+      let currentShopToken = '';
+
+      function generateRandomToken() {
+        const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+        let out = '';
+        for (let i = 0; i < 6; i++) {
+          out += chars.charAt(Math.floor(Math.random() * chars.length));
+        }
+        return out;
+      }
+
+      function drawQr(el, text, size) {
+        if (!el) return;
+        el.innerHTML = '';
+        if (typeof QRCode === 'undefined') {
+          el.innerHTML = `<div class="text-xs text-slate-500 text-center p-2">មិនអាចផ្ទុក QR Library បានទេ</div>`;
+          return;
+        }
+        new QRCode(el, {
+          text: text,
+          width: size,
+          height: size,
+          colorDark: '#0f172a',
+          colorLight: '#ffffff',
+          correctLevel: QRCode.CorrectLevel.M
+        });
+      }
+
+      function refreshShopDynamicQr() {
+        currentShopToken = generateRandomToken();
+        qrSecondsLeft = 30;
+        const payload = JSON.stringify({
+          shop: 'USM-MOTO',
+          date: DEFAULT_TODAY,
+          time: getNowTimeStr(),
+          token: currentShopToken
+        });
+        drawQr(document.getElementById('shopDynamicQr'), payload, 200);
+        document.getElementById('qrTokenText').textContent = currentShopToken;
+        document.getElementById('qrShopDate').textContent = DEFAULT_TODAY;
+        updateQrCountdownUi();
+      }
+
+      function updateQrCountdownUi() {
+        const txt = document.getElementById('qrCountdownText');
+        const bar = document.getElementById('qrCountdownBar');
+        if (txt) txt.textContent = `${qrSecondsLeft} វិនាទី`;
+        if (bar) bar.style.width = `${Math.max(0, (qrSecondsLeft / 30) * 100)}%`;
+      }
+
+      function startQrTimer() {
+        if (qrTimerId) clearInterval(qrTimerId);
+        qrTimerId = setInterval(() => {
+          if (currentTab !== 'qr') return;
+          qrSecondsLeft--;
+          if (qrSecondsLeft <= 0) {
+            refreshShopDynamicQr();
+          } else {
+            updateQrCountdownUi();
+          }
+        }, 1000);
+      }
+
+      function downloadQrFromContainer(containerEl, filename) {
+        if (!containerEl) return;
+        const canvas = containerEl.querySelector('canvas');
+        const img = containerEl.querySelector('img');
+        let dataUrl = '';
+        if (canvas) {
+          dataUrl = canvas.toDataURL('image/png');
+        } else if (img && img.src) {
+          dataUrl = img.src;
+        }
+        if (!dataUrl) {
+          showToast('មិនទាន់មានរូបភាព QR សម្រាប់ទាញយកទេ', 'warning');
+          return;
+        }
+        const a = document.createElement('a');
+        a.href = dataUrl;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        showToast(`បានទាញយក ${filename}`);
+      }
+
+      function renderEmployeeQrCards() {
+        const grid = document.getElementById('employeeQrGrid');
+        const activeStaff = state.staff.filter(s => s.status === 'active');
+
+        grid.innerHTML = activeStaff.map(s => {
+          const isOwner = s.isOwner || s.role === 'ថៅកែហាង';
+          const code = s.id.toUpperCase();
+          return `
+            <div class="qr-card bg-white rounded-2xl border border-slate-200 shadow-sm p-4 flex flex-col items-center text-center gap-3">
+              <div class="w-full flex items-center justify-between text-[11px] border-b border-slate-100 pb-2">
+                <span class="font-bold text-slate-900">អុឹង សុខម៉េង</span>
+                <span class="px-2 py-0.5 rounded-md font-mono font-bold ${isOwner ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'}">${escapeHtml(code)}</span>
+              </div>
+              <div class="p-2.5 bg-white rounded-xl border border-slate-200 inline-flex items-center justify-center">
+                <div id="qr-card-${escapeHtml(s.id)}" class="w-[140px] h-[140px] flex items-center justify-center"></div>
+              </div>
+              <div class="space-y-0.5">
+                <div class="text-base font-bold text-slate-900">${escapeHtml(s.name)}</div>
+                <div class="text-xs font-medium ${isOwner ? 'text-amber-700' : 'text-slate-500'}">${escapeHtml(s.role)}</div>
+              </div>
+              <button type="button" data-download-qr="${escapeHtml(s.id)}" class="no-print w-full inline-flex items-center justify-center gap-1.5 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700 transition">
+                <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                <span>ទាញយក QR (${escapeHtml(code)})</span>
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        activeStaff.forEach(s => {
+          const el = document.getElementById(`qr-card-${s.id}`);
+          drawQr(el, s.id.toUpperCase(), 140);
+        });
+        if (window.lucide) lucide.createIcons();
+      }
+
+      // SECURITY RULES LOGIC (DEVICE BINDING, SHOP WI-FI, GEOFENCE 20-50m)
+      function getSecurityConfig() {
+        if (!state.security) state.security = getInitialData().security;
+        return state.security;
+      }
+
+      function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = d => (d * Math.PI) / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat / 2) ** 2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon / 2) ** 2;
+        return Math.round(R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a)));
+      }
+
+      function updateDistanceDisplay() {
+        const sec = getSecurityConfig();
+        const dist = Number(document.getElementById('simDistanceSlider').value) || 0;
+        const txt = document.getElementById('simDistanceText');
+        txt.textContent = `${dist}m`;
+        if (dist <= sec.maxDistance) {
+          txt.className = 'font-bold text-emerald-600 tabular-nums';
+        } else {
+          txt.className = 'font-bold text-rose-600 tabular-nums';
+        }
+      }
+
+      function syncSecurityUi() {
+        const sec = getSecurityConfig();
+        const badge = document.getElementById('secRadiusBadge');
+        if (badge) badge.textContent = `≤ ${sec.maxDistance} ម៉ែត្រ`;
+        const wifiNameEl = document.getElementById('scanSecWifiName');
+        if (wifiNameEl) wifiNameEl.textContent = sec.wifiSsid || '-';
+        const wifiLbl = document.getElementById('simWifiLabel');
+        if (wifiLbl) wifiLbl.textContent = `Wi-Fi ហាង`;
+        updateDistanceDisplay();
+
+        // Sync settings form inputs in QR tab
+        const fWifi = document.getElementById('secWifiSsid');
+        if (fWifi) fWifi.value = sec.wifiSsid || '';
+        const fDist = document.getElementById('secMaxDistance');
+        if (fDist) fDist.value = sec.maxDistance || 50;
+        const fDistVal = document.getElementById('secMaxDistanceVal');
+        if (fDistVal) fDistVal.textContent = `${sec.maxDistance || 50}m`;
+        const fLat = document.getElementById('secShopLat');
+        if (fLat) fLat.value = sec.shopLat ?? '';
+        const fLng = document.getElementById('secShopLng');
+        if (fLng) fLng.value = sec.shopLng ?? '';
+        const cDev = document.getElementById('secRequireDevice');
+        if (cDev) cDev.checked = sec.requireDevice !== false;
+        const cWifi = document.getElementById('secRequireWifi');
+        if (cWifi) cWifi.checked = sec.requireWifi !== false;
+        const cGps = document.getElementById('secRequireGps');
+        if (cGps) cGps.checked = sec.requireGps !== false;
+      }
+
+      function evaluateSecurityChecks() {
+        const sec = getSecurityConfig();
+        const errors = [];
+        const deviceOk = document.getElementById('simDeviceOk').checked;
+        const wifiOk = document.getElementById('simWifiOk').checked;
+        const dist = Number(document.getElementById('simDistanceSlider').value) || 0;
+
+        if (sec.requireDevice && !deviceOk) {
+          errors.push('ទូរស័ព្ទនេះមិនទាន់បានចុះឈ្មោះសម្រាប់បុគ្គលិកនេះទេ។');
+        }
+        if (sec.requireWifi && !wifiOk) {
+          errors.push(`សូមភ្ជាប់ទៅ Wi-Fi ហាង (${sec.wifiSsid}) ជាមុនសិន។`);
+        }
+        if (sec.requireGps && dist > sec.maxDistance) {
+          errors.push(`ទីតាំងនៅឆ្ងាយពេក (${dist}m > អនុញ្ញាត ≤ ${sec.maxDistance}m ពីហាង)។`);
+        }
+        return { ok: errors.length === 0, errors };
+      }
+
+      document.getElementById('simDistanceSlider').addEventListener('input', updateDistanceDisplay);
+
+      document.getElementById('secMaxDistance').addEventListener('input', (e) => {
+        document.getElementById('secMaxDistanceVal').textContent = `${e.target.value}m`;
+      });
+
+      document.getElementById('btnCaptureShopGps').addEventListener('click', () => {
+        if (!navigator.geolocation) {
+          showToast('កម្មវិធីរុករកមិនគាំទ្រ GPS ទេ', 'warning');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            document.getElementById('secShopLat').value = pos.coords.latitude.toFixed(6);
+            document.getElementById('secShopLng').value = pos.coords.longitude.toFixed(6);
+            showToast('បានចាប់យកទីតាំង GPS ហាងរួចរាល់');
+          },
+          () => {
+            showToast('មិនអាចចាប់យកទីតាំង GPS បានទេ សូមអនុញ្ញាតសិទ្ធិទីតាំង', 'warning');
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      document.getElementById('btnUseRealGps').addEventListener('click', () => {
+        const sec = getSecurityConfig();
+        if (!navigator.geolocation) {
+          showToast('កម្មវិធីរុករកមិនគាំទ្រ GPS ទេ', 'warning');
+          return;
+        }
+        if (!sec.shopLat || !sec.shopLng) {
+          showToast('សូមកំណត់ទីតាំង GPS ហាងនៅផ្ទាំង «កាត & QR ស្កេន» ជាមុន', 'warning');
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          pos => {
+            const d = haversineMeters(pos.coords.latitude, pos.coords.longitude, Number(sec.shopLat), Number(sec.shopLng));
+            const slider = document.getElementById('simDistanceSlider');
+            slider.value = Math.min(120, Math.max(0, d));
+            updateDistanceDisplay();
+            document.getElementById('simDistanceText').textContent = `${d}m`;
+            if (d > sec.maxDistance) {
+              document.getElementById('simDistanceText').className = 'font-bold text-rose-600 tabular-nums';
+            }
+            showToast(`ចម្ងាយ GPS ពិតប្រាកដ៖ ${d} ម៉ែត្រពីហាង`, d <= sec.maxDistance ? 'success' : 'warning');
+          },
+          () => {
+            showToast('មិនអាចវាស់ GPS បានទេ សូមប្រើរបារចម្ងាយដើម្បីសាកល្បង', 'warning');
+          },
+          { enableHighAccuracy: true, timeout: 8000 }
+        );
+      });
+
+      document.getElementById('securitySettingsForm').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.security = {
+          wifiSsid: document.getElementById('secWifiSsid').value.trim() || 'USM_MotoParts_WiFi',
+          maxDistance: Math.min(50, Math.max(20, Number(document.getElementById('secMaxDistance').value) || 50)),
+          shopLat: document.getElementById('secShopLat').value ? Number(document.getElementById('secShopLat').value) : 11.6122,
+          shopLng: document.getElementById('secShopLng').value ? Number(document.getElementById('secShopLng').value) : 104.8898,
+          requireDevice: document.getElementById('secRequireDevice').checked,
+          requireWifi: document.getElementById('secRequireWifi').checked,
+          requireGps: document.getElementById('secRequireGps').checked
+        };
+        saveState();
+        syncSecurityUi();
+        showToast('បានរក្សាទុកលក្ខខណ្ឌសុវត្ថិភាព');
+      });
+
+      function renderQrTab() {
+        syncSecurityUi();
+        refreshShopDynamicQr();
+        renderEmployeeQrCards();
+        startQrTimer();
+        if (window.lucide) lucide.createIcons();
+      }
+
+      document.getElementById('btnRefreshShopQr').addEventListener('click', () => {
+        refreshShopDynamicQr();
+        showToast('បានប្តូរកូដ QR ហាងថ្មី');
+      });
+
+      document.getElementById('btnDownloadShopQr').addEventListener('click', () => {
+        downloadQrFromContainer(document.getElementById('shopDynamicQr'), `usm_shop_qr_${currentShopToken || 'code'}.png`);
+      });
+
+      document.getElementById('btnPrintQrCards').addEventListener('click', () => {
+        window.print();
+      });
+
+      document.getElementById('employeeQrGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-download-qr]');
+        if (!btn) return;
+        const sid = btn.dataset.downloadQr;
+        downloadQrFromContainer(document.getElementById(`qr-card-${sid}`), `${sid.toUpperCase()}_qr.png`);
+      });
+
+      function renderAll() {
+        renderAttendance();
+        renderStaff();
+        renderLeaveRequests();
+        if (currentTab === 'calendar') renderCalendar();
+        if (currentTab === 'qr') renderQrTab();
+        if (currentTab === 'report') renderReport();
+      }
+
+      renderAll();
+      if (window.lucide) lucide.createIcons();
+    })();
+  </script>
+</body>
+</html>
