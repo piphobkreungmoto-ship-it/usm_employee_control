@@ -417,7 +417,7 @@
             </div>
             <h2 class="text-lg font-bold text-slate-900">QR សម្រាប់បុគ្គលិកស្កេនពីទូរស័ព្ទ</h2>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              ដាក់អេក្រង់នេះនៅតុគិតលុយ ដើម្បីឲ្យបុគ្គលិកប្រើកាមេរ៉ាទូរស័ព្ទផ្ទាល់ខ្លួនស្កេនចូល-ចេញ។ កូដ QR នេះ<strong>ថេរមិនផ្លាស់ប្តូរ (Static QR)</strong> អ្នកអាចទាញយក ឬបោះពុម្ពបិទនៅតុគិតលុយប្រើរហូតបាន ដោយផ្ទៀងផ្ទាត់សុវត្ថិភាពតាម <strong>Device ID + GPS (20–50m) + PIN</strong> ជំនួស។
+              ដាក់អេក្រង់នេះនៅតុគិតលុយ ដើម្បីឲ្យបុគ្គលិកប្រើកាមេរ៉ាទូរស័ព្ទផ្ទាល់ខ្លួនស្កេនចូល-ចេញ។ កូដ QR នេះ<strong>ថេរមិនផ្លាស់ប្តូរ (Static QR)</strong> អ្នកអាចទាញយក ឬបោះពុម្ពបិទនៅតុគិតលុយប្រើរហូតបាន ដោយផ្ទៀងផ្ទាត់សុវត្ថិភាពតាម <strong>Device ID + GPS (20–100m) + PIN</strong> ជំនួស។
             </p>
           </div>
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs text-slate-600 space-y-1">
@@ -463,9 +463,9 @@
           </div>
 
           <div>
-            <label for="secMaxDistance" class="block text-xs font-semibold text-slate-600 mb-1">ចម្ងាយអនុញ្ញាត (20–50m)</label>
+            <label for="secMaxDistance" class="block text-xs font-semibold text-slate-600 mb-1">ចម្ងាយអនុញ្ញាត (20–100m)</label>
             <div class="flex items-center gap-2">
-              <input id="secMaxDistance" type="range" min="20" max="50" step="5" value="50" class="flex-1 accent-amber-500" />
+              <input id="secMaxDistance" type="range" min="20" max="100" step="5" value="50" class="flex-1 accent-amber-500" />
               <span id="secMaxDistanceVal" class="text-sm font-bold text-slate-900 tabular-nums w-12 text-right">50m</span>
             </div>
           </div>
@@ -731,7 +731,7 @@
             <label for="staffDeviceId" class="block text-xs font-semibold text-slate-600 mb-1">កូដទូរស័ព្ទចុះឈ្មោះ (Device ID)</label>
             <div class="flex items-center gap-1.5">
               <input id="staffDeviceId" type="text" placeholder="ឧ. DEV-XXXX" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
-              <button type="button" id="btnFillCurrentDevice" class="inline-flex items-center gap-1 px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold whitespace-nowrap transition" title="ស្កេនចុះឈ្មោះឧបករណ៍">
+              <button type="button" id="btnFillCurrentDevice" class="hidden" title="ស្កេនចុះឈ្មោះឧបករណ៍">
                 <i data-lucide="qr-code" class="w-3.5 h-3.5"></i>
                 <span>ស្កេនចុះឈ្មោះឧបករណ៍</span>
               </button>
@@ -1033,7 +1033,7 @@
             <span id="kioskChkWifiBadge" class="font-bold text-emerald-400">ភ្ជាប់</span>
           </label>
           <div id="kioskChkGps" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-700">
-            <span class="text-slate-200">៣. ទីតាំង &lt;<span id="kioskMaxDistText">50</span>m</span>
+            <span class="text-slate-200">៣. ទីតាំង &lt;<span id="kioskMaxDistText">100</span>m</span>
             <span id="kioskChkGpsBadge" class="font-bold text-emerald-400">-</span>
           </div>
         </div>
@@ -1251,7 +1251,7 @@
         return {
           security: {
             wifiSsid: 'USM_MotoParts_WiFi',
-            maxDistance: 50,
+            maxDistance: 100,
             shopLat: 11.6122,
             shopLng: 104.8898,
             requireDevice: true,
@@ -1784,7 +1784,12 @@
         if (!staff) return;
 
         if (action === 'bind-device') {
-          openRegisterDeviceModal(staff);
+          const devToken = getCurrentDeviceToken();
+          staff.deviceId = devToken;
+          staff.deviceBoundAt = `${DEFAULT_TODAY} ${getNowTimeStr()}`;
+          saveState();
+          renderStaff();
+          showToast(`បានចុះឈ្មោះទូរស័ព្ទនេះ (${devToken}) សម្រាប់ ${staff.name}`);
           return;
         }
         if (action === 'reset-device') {
@@ -2998,9 +3003,9 @@
         const fWifi = document.getElementById('secWifiSsid');
         if (fWifi) fWifi.value = sec.wifiSsid || '';
         const fDist = document.getElementById('secMaxDistance');
-        if (fDist) fDist.value = sec.maxDistance || 50;
+        if (fDist) fDist.value = sec.maxDistance || 100;
         const fDistVal = document.getElementById('secMaxDistanceVal');
-        if (fDistVal) fDistVal.textContent = `${sec.maxDistance || 50}m`;
+        if (fDistVal) fDistVal.textContent = `${sec.maxDistance || 100}m`;
         const fLat = document.getElementById('secShopLat');
         if (fLat) fLat.value = sec.shopLat ?? '';
         const fLng = document.getElementById('secShopLng');
@@ -3117,7 +3122,7 @@
         e.preventDefault();
         state.security = {
           wifiSsid: document.getElementById('secWifiSsid').value.trim() || 'USM_MotoParts_WiFi',
-          maxDistance: Math.min(50, Math.max(20, Number(document.getElementById('secMaxDistance').value) || 50)),
+          maxDistance: Math.min(100, Math.max(20, Number(document.getElementById('secMaxDistance').value) || 100)),
           shopLat: document.getElementById('secShopLat').value ? Number(document.getElementById('secShopLat').value) : 11.6122,
           shopLng: document.getElementById('secShopLng').value ? Number(document.getElementById('secShopLng').value) : 104.8898,
           requireDevice: document.getElementById('secRequireDevice').checked,
@@ -3395,10 +3400,10 @@
 
       function checkKioskSecurityConditions(staff) {
         const sec = getSecurityConfig();
-        const maxDist = Number(sec.maxDistance) || 50;
+        const maxDist = Number(sec.maxDistance) || 100;
         const devToken = getCurrentDeviceToken();
         const staffDevice = (staff && staff.deviceId) ? String(staff.deviceId).trim() : '';
-        const deviceOk = !sec.requireDevice || (Boolean(staffDevice) && staffDevice === devToken);
+        const deviceOk = Boolean(staffDevice) && staffDevice === devToken;
 
         const wifiToggle = document.getElementById('kioskWifiToggle');
         const simWifi = document.getElementById('simWifiOk');
