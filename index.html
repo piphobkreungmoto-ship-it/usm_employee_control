@@ -479,6 +479,13 @@
             <label for="secWifiSsid" class="block text-xs font-semibold text-slate-600 mb-1">ឈ្មោះ Wi-Fi ហាង (SSID)</label>
             <input id="secWifiSsid" type="text" required placeholder="USM_MotoParts_WiFi" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
+          <div>
+            <label for="secShopIp" class="block text-xs font-semibold text-slate-600 mb-1">Public IP របស់ Wi-Fi ហាង (ស្វ័យប្រវត្តិ)</label>
+            <div class="flex items-center gap-1.5">
+              <input id="secShopIp" type="text" placeholder="ឧ. 103.24.xx.xx" class="flex-1 min-w-0 px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+              <button id="btnDetectShopIp" type="button" class="px-2.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-semibold whitespace-nowrap transition">ចាប់ IP</button>
+            </div>
+          </div>
 
           <div>
             <label for="secMaxDistance" class="block text-xs font-semibold text-slate-600 mb-1">ចម្ងាយអនុញ្ញាត (<100m)</label>
@@ -1032,6 +1039,10 @@
           <span>ចម្លង</span>
         </button>
       </div>
+      <button id="btnRegisterFaceId" type="button" class="w-full py-2 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-xs font-semibold flex items-center justify-center gap-1.5 transition active:scale-[0.99]">
+        <i data-lucide="scan-face" class="w-3.5 h-3.5"></i>
+        <span>ភ្ជាប់ស្កេនមុខ / ក្រយៅដៃ (Face ID)</span>
+      </button>
 
       <div id="kioskTokenBadge" class="hidden bg-emerald-500/15 border border-emerald-500/40 rounded-2xl px-4 py-2 text-xs font-semibold text-emerald-300 flex items-center justify-center gap-2">
         <i data-lucide="check-circle-2" class="w-4 h-4"></i>
@@ -1045,9 +1056,10 @@
             <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i>
             លក្ខខណ្ឌស្កេន (ត្រូវគ្រប់ទាំង ៣)
           </span>
-          <button id="btnKioskMeasureGps" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 underline underline-offset-2">
-            វាស់ GPS
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnKioskCheckIp" type="button" class="text-[11px] text-emerald-400 hover:text-emerald-300 underline underline-offset-2">ពិនិត្យ IP</button>
+            <button id="btnKioskMeasureGps" type="button" class="text-[11px] text-sky-400 hover:text-sky-300 underline underline-offset-2">វាស់ GPS</button>
+          </div>
         </div>
         <div class="grid grid-cols-1 gap-1.5 text-xs">
           <div id="kioskChkDevice" class="flex items-center justify-between px-2.5 py-1.5 rounded-lg bg-slate-900/70 border border-slate-700">
@@ -1255,6 +1267,10 @@
 
         <button type="submit" class="w-full py-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-sm shadow-md transition active:scale-[0.99]">
           ចូលកម្មវិធី
+        </button>
+        <button id="btnFaceIdLogin" type="button" class="w-full py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sky-300 border border-slate-700 font-semibold text-xs flex items-center justify-center gap-2 transition active:scale-[0.99]">
+          <i data-lucide="scan-face" class="w-4 h-4"></i>
+          <span>ស្កេនមុខ / ក្រយៅដៃ (Face ID)</span>
         </button>
       </form>
     </div>
@@ -1822,7 +1838,14 @@
                 </div>
                 <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
                   <span class="text-slate-500">ប្រាក់ខែគោល</span>
-                  <span class="font-bold text-slate-900 tabular-nums">${(s.isOwner || s.role === 'ថៅកែហាង') && Number(s.salary) === 0 ? 'ម្ចាស់ហាង' : '$' + Number(s.salary).toFixed(0) + ' / ខែ'}</span>
+                  ${(s.isOwner || s.role === 'ថៅកែហាង') && Number(s.salary) === 0
+                    ? '<span class="font-bold text-slate-900">ម្ចាស់ហាង</span>'
+                    : `<div class="flex items-center gap-1.5">
+                        <span class="staff-salary-val font-mono font-bold text-slate-900 tabular-nums bg-white px-2 py-0.5 rounded border border-slate-200" data-salary="$${Number(s.salary).toFixed(0)} / ខែ" data-revealed="false">•••</span>
+                        <button type="button" data-staff-action="toggle-salary" data-id="${s.id}" class="p-1 rounded-md text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition" title="បង្ហាញ / លាក់ប្រាក់ខែ">
+                          <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+                        </button>
+                      </div>`}
                 </div>
               </div>
 
@@ -1858,6 +1881,18 @@
           if (span) {
             const revealed = span.dataset.revealed === 'true';
             span.textContent = revealed ? '••••' : span.dataset.pin;
+            span.dataset.revealed = revealed ? 'false' : 'true';
+            btn.innerHTML = `<i data-lucide="${revealed ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>`;
+            if (window.lucide) lucide.createIcons();
+          }
+          return;
+        }
+        if (action === 'toggle-salary') {
+          const card = btn.closest('.bg-white');
+          const span = card ? card.querySelector('.staff-salary-val') : null;
+          if (span) {
+            const revealed = span.dataset.revealed === 'true';
+            span.textContent = revealed ? '•••' : span.dataset.salary;
             span.dataset.revealed = revealed ? 'false' : 'true';
             btn.innerHTML = `<i data-lucide="${revealed ? 'eye' : 'eye-off'}" class="w-3.5 h-3.5"></i>`;
             if (window.lucide) lucide.createIcons();
@@ -3106,6 +3141,8 @@
         // Sync settings form inputs in QR tab
         const fWifi = document.getElementById('secWifiSsid');
         if (fWifi) fWifi.value = sec.wifiSsid || '';
+        const fIp = document.getElementById('secShopIp');
+        if (fIp) fIp.value = sec.shopIp || '';
         const fDist = document.getElementById('secMaxDistance');
         if (fDist) fDist.value = sec.maxDistance || 100;
         const fDistVal = document.getElementById('secMaxDistanceVal');
@@ -3226,6 +3263,7 @@
         e.preventDefault();
         state.security = {
           wifiSsid: document.getElementById('secWifiSsid').value.trim() || 'USM_MotoParts_WiFi',
+          shopIp: (document.getElementById('secShopIp') ? document.getElementById('secShopIp').value.trim() : ''),
           maxDistance: Math.min(100, Math.max(20, Number(document.getElementById('secMaxDistance').value) || 100)),
           shopLat: document.getElementById('secShopLat').value ? Number(document.getElementById('secShopLat').value) : 11.6122,
           shopLng: document.getElementById('secShopLng').value ? Number(document.getElementById('secShopLng').value) : 104.8898,
@@ -3509,7 +3547,7 @@
         const maxDist = Number(sec.maxDistance) || 100;
         const devToken = getCurrentDeviceToken();
         const staffDevice = (staff && staff.deviceId) ? String(staff.deviceId).trim() : '';
-        const deviceOk = Boolean(staffDevice) && staffDevice === devToken;
+        const deviceOk = !sec.requireDevice || (Boolean(staffDevice) && staffDevice === devToken);
 
         const wifiToggle = document.getElementById('kioskWifiToggle');
         const simWifi = document.getElementById('simWifiOk');
@@ -3522,22 +3560,37 @@
         // Update visual badges inside #kioskSecurityBox
         const devBadge = document.getElementById('kioskChkDeviceBadge');
         if (devBadge) {
-          devBadge.textContent = deviceOk ? '✓ រួចរាល់' : '✗ មិនទាន់ចុះឈ្មោះ';
-          devBadge.className = 'font-bold ' + (deviceOk ? 'text-emerald-400' : 'text-rose-400');
+          if (!sec.requireDevice) {
+            devBadge.textContent = 'បិទ (មិនទាមទារ)';
+            devBadge.className = 'font-bold text-slate-400';
+          } else {
+            devBadge.textContent = deviceOk ? '✓ រួចរាល់' : '✗ មិនទាន់ចុះឈ្មោះ';
+            devBadge.className = 'font-bold ' + (deviceOk ? 'text-emerald-400' : 'text-rose-400');
+          }
         }
         const wifiLbl = document.getElementById('kioskWifiLabel');
         if (wifiLbl) wifiLbl.textContent = `២. Wi-Fi (${sec.wifiSsid || 'ហាង'})`;
         const wifiBadge = document.getElementById('kioskChkWifiBadge');
         if (wifiBadge) {
-          wifiBadge.textContent = wifiOk ? '✓ បានភ្ជាប់' : '✗ មិនទាន់ភ្ជាប់';
-          wifiBadge.className = 'font-bold ' + (wifiOk ? 'text-emerald-400' : 'text-rose-400');
+          if (!sec.requireWifi) {
+            wifiBadge.textContent = 'បិទ (មិនទាមទារ)';
+            wifiBadge.className = 'font-bold text-slate-400';
+          } else {
+            wifiBadge.textContent = wifiOk ? '✓ បានភ្ជាប់' : '✗ មិនទាន់ភ្ជាប់';
+            wifiBadge.className = 'font-bold ' + (wifiOk ? 'text-emerald-400' : 'text-rose-400');
+          }
         }
         const maxDistEl = document.getElementById('kioskMaxDistText');
         if (maxDistEl) maxDistEl.textContent = String(maxDist);
         const gpsBadge = document.getElementById('kioskChkGpsBadge');
         if (gpsBadge) {
-          gpsBadge.textContent = gpsOk ? `✓ ${dist}m` : `✗ ${dist}m (ឆ្ងាយ)`;
-          gpsBadge.className = 'font-bold ' + (gpsOk ? 'text-emerald-400' : 'text-rose-400');
+          if (!sec.requireGps) {
+            gpsBadge.textContent = 'បិទ (មិនទាមទារ)';
+            gpsBadge.className = 'font-bold text-slate-400';
+          } else {
+            gpsBadge.textContent = gpsOk ? `✓ ${dist}m` : `✗ >${maxDist}m (ឆ្ងាយ)`;
+            gpsBadge.className = 'font-bold ' + (gpsOk ? 'text-emerald-400' : 'text-rose-400');
+          }
         }
 
         const missing = [];
@@ -3550,7 +3603,7 @@
           missing.push(`មិនទាន់បានភ្ជាប់ Wi-Fi កន្លែងការងារ (${sec.wifiSsid || 'Wi-Fi ហាង'})`);
         }
         if (!gpsOk) {
-          missing.push(`ទីតាំងនៅឆ្ងាយពេក (${dist}m ត្រូវតែ <${maxDist}m ពីកន្លែងធ្វើការ)`);
+          missing.push(`ទីតាំងនៅឆ្ងាយពេក (>${maxDist}m (ឆ្ងាយ) — ត្រូវតែ <${maxDist}m ពីកន្លែងធ្វើការ)`);
         }
         return { ok: missing.length === 0, missing };
       }
@@ -3574,6 +3627,67 @@
           const staff = getActiveKioskStaff();
           if (staff) checkKioskSecurityConditions(staff);
         });
+      }
+
+      async function fetchPublicIp() {
+        try {
+          const res = await fetch('https://api.ipify.org?format=json', { cache: 'no-store' });
+          if (!res.ok) return '';
+          const data = await res.json();
+          return (data && data.ip) ? String(data.ip).trim() : '';
+        } catch (e) {
+          return '';
+        }
+      }
+
+      async function verifyKioskShopIp(silent = false) {
+        const sec = getSecurityConfig();
+        const shopIp = (sec.shopIp || '').trim();
+        const wifiToggle = document.getElementById('kioskWifiToggle');
+        const simWifi = document.getElementById('simWifiOk');
+        const wifiBadge = document.getElementById('kioskChkWifiBadge');
+        if (!shopIp) {
+          if (!silent) showToast('មិនទាន់បានកំណត់ Public IP ហាងក្នុងផ្ទាំងថៅកែទេ', 'warning');
+          return;
+        }
+        const ip = await fetchPublicIp();
+        if (!ip) {
+          if (!silent) showToast('មិនអាចពិនិត្យ Public IP បានទេ (អាចគ្មានអ៊ីនធឺណិត)', 'warning');
+          return;
+        }
+        const matched = (ip === shopIp);
+        if (wifiToggle) wifiToggle.checked = matched;
+        if (simWifi) simWifi.checked = matched;
+        if (wifiBadge) {
+          wifiBadge.textContent = matched ? `✓ IP ត្រូវ (${ip})` : `✗ ខុស IP (${ip})`;
+          wifiBadge.className = 'font-bold ' + (matched ? 'text-emerald-400' : 'text-rose-400');
+        }
+        if (!silent) {
+          showToast(matched ? `✓ IP ត្រូវគ្នានឹង Wi-Fi ហាង (${ip})` : `✗ ខុស IP (${ip} ≠ ${shopIp})`, matched ? 'success' : 'error');
+        }
+      }
+
+      const btnDetectShopIpEl = document.getElementById('btnDetectShopIp');
+      if (btnDetectShopIpEl) {
+        btnDetectShopIpEl.addEventListener('click', async () => {
+          btnDetectShopIpEl.disabled = true;
+          btnDetectShopIpEl.textContent = 'កំពុងចាប់...';
+          const ip = await fetchPublicIp();
+          btnDetectShopIpEl.disabled = false;
+          btnDetectShopIpEl.textContent = 'ចាប់ IP';
+          if (ip) {
+            const fIp = document.getElementById('secShopIp');
+            if (fIp) fIp.value = ip;
+            showToast(`បានចាប់យក Public IP ហាង៖ ${ip}`);
+          } else {
+            showToast('មិនអាចចាប់យក Public IP បានទេ សូមពិនិត្យអ៊ីនធឺណិត', 'warning');
+          }
+        });
+      }
+
+      const btnKioskIpEl = document.getElementById('btnKioskCheckIp');
+      if (btnKioskIpEl) {
+        btnKioskIpEl.addEventListener('click', () => verifyKioskShopIp(false));
       }
 
       const btnKioskGpsEl = document.getElementById('btnKioskMeasureGps');
@@ -3627,6 +3741,28 @@
         if (staff) {
           checkKioskSecurityConditions(staff);
           updateKioskLateWarning(staff);
+          // Auto-check GPS location and Shop Public IP without requiring manual tap
+          if (typeof verifyKioskShopIp === 'function' && (getSecurityConfig().shopIp || '').trim()) {
+            verifyKioskShopIp(true).catch(() => {});
+          }
+          if (navigator.geolocation) {
+            const sec = getSecurityConfig();
+            if (sec.shopLat && sec.shopLng) {
+              navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                  const d = Math.round(haversineMeters(pos.coords.latitude, pos.coords.longitude, Number(sec.shopLat), Number(sec.shopLng)));
+                  const sl = document.getElementById('simDistanceSlider');
+                  if (sl) {
+                    sl.value = Math.min(Number(sl.max) || 500, d);
+                  }
+                  const cur = getActiveKioskStaff();
+                  if (cur) checkKioskSecurityConditions(cur);
+                },
+                () => {},
+                { enableHighAccuracy: true, timeout: 6000, maximumAge: 10000 }
+              );
+            }
+          }
         }
       }
 
@@ -4157,6 +4293,116 @@
         showLoginOverlay();
         showToast('បានចាកចេញពីកម្មវិធី');
       });
+
+      // FACE ID / FINGERPRINT (WEBAUTHN PASSKEY) LOGIN
+      const PASSKEY_STORAGE_KEY = 'usm_passkey_v1';
+
+      function loadPasskeyRecord() {
+        try {
+          const raw = localStorage.getItem(PASSKEY_STORAGE_KEY);
+          return raw ? JSON.parse(raw) : null;
+        } catch (e) { return null; }
+      }
+
+      function savePasskeyRecord(rec) {
+        try { localStorage.setItem(PASSKEY_STORAGE_KEY, JSON.stringify(rec)); } catch (e) {}
+      }
+
+      function bufToBase64(buf) {
+        const bytes = new Uint8Array(buf);
+        let bin = '';
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        return btoa(bin);
+      }
+
+      function base64ToBuf(b64) {
+        const bin = atob(b64);
+        const bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return bytes.buffer;
+      }
+
+      const btnRegFace = document.getElementById('btnRegisterFaceId');
+      if (btnRegFace) {
+        btnRegFace.addEventListener('click', async () => {
+          const staff = getActiveKioskStaff();
+          if (!staff) {
+            showToast('សូម Login ដោយ ID + PIN ជាមុនសិន', 'warning');
+            return;
+          }
+          if (!window.PublicKeyCredential || !navigator.credentials || window.location.protocol !== 'https:') {
+            showToast('ស្កេនមុខ / Face ID ដំណើរការតែលើវេបសាយ https:// (GitHub Pages) ប៉ុណ្ណោះ', 'warning');
+            return;
+          }
+          try {
+            const challenge = new Uint8Array(32);
+            crypto.getRandomValues(challenge);
+            const userIdBytes = new TextEncoder().encode(staff.id);
+            const cred = await navigator.credentials.create({
+              publicKey: {
+                challenge,
+                rp: { name: 'អុឹង សុខម៉េង (ពិភពគ្រឿងម៉ូតូ)' },
+                user: { id: userIdBytes, name: staff.id.toUpperCase(), displayName: staff.name },
+                pubKeyCredParams: [{ alg: -7, type: 'public-key' }, { alg: -257, type: 'public-key' }],
+                authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required' },
+                timeout: 60000
+              }
+            });
+            if (cred) {
+              savePasskeyRecord({ staffId: staff.id, credId: bufToBase64(cred.rawId) });
+              playScanBeep(true);
+              showToast(`✓ បានភ្ជាប់ស្កេនមុខ / ក្រយៅដៃ សម្រាប់ ${staff.name}`);
+            }
+          } catch (err) {
+            showToast('មិនអាចភ្ជាប់ស្កេនមុខបានទេ សូមសាកល្បងម្តងទៀត', 'warning');
+          }
+        });
+      }
+
+      const btnFaceLogin = document.getElementById('btnFaceIdLogin');
+      if (btnFaceLogin) {
+        btnFaceLogin.addEventListener('click', async () => {
+          if (!window.PublicKeyCredential || !navigator.credentials || window.location.protocol !== 'https:') {
+            showToast('ស្កេនមុខ / Face ID ដំណើរការតែលើវេបសាយ https:// (GitHub Pages) ប៉ុណ្ណោះ', 'warning');
+            return;
+          }
+          const rec = loadPasskeyRecord();
+          if (!rec || !rec.credId || !rec.staffId) {
+            showToast('មិនទាន់បានភ្ជាប់ស្កេនមុខលើទូរស័ព្ទនេះទេ — សូម Login ដោយ ID + PIN ជាមុនសិន', 'warning');
+            return;
+          }
+          try {
+            const challenge = new Uint8Array(32);
+            crypto.getRandomValues(challenge);
+            const assertion = await navigator.credentials.get({
+              publicKey: {
+                challenge,
+                allowCredentials: [{ id: base64ToBuf(rec.credId), type: 'public-key' }],
+                userVerification: 'required',
+                timeout: 60000
+              }
+            });
+            if (assertion) {
+              const staff = state.staff.find(s => s.id === rec.staffId && s.status === 'active');
+              if (!staff) {
+                showToast('រកមិនឃើញគណនីបុគ្គលិកនេះទេ', 'error');
+                return;
+              }
+              try { sessionStorage.setItem(SESSION_USER_KEY, staff.id); } catch (e) {}
+              hideLoginOverlay();
+              const isOwner = staff.isOwner || staff.role === 'ថៅកែហាង';
+              setKioskLocked(!isOwner);
+              if (!isOwner) {
+                updateKioskEmployeeHeader(staff);
+              }
+              playScanBeep(true);
+              showToast(`ស្វាគមន៍ ${staff.name} (Face ID)`);
+            }
+          } catch (err) {
+            showToast('ការស្កេនមុខត្រូវបានបោះបង់ ឬមិនស្គាល់', 'warning');
+          }
+        });
+      }
 
       checkInitialAuth();
 
