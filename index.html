@@ -70,10 +70,7 @@
           <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
           <span>ចាកចេញ</span>
         </button>
-        <button id="btnResetDemo" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
-          <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
-          <span>កំណត់ឡើងវិញ</span>
-        </button>
+
       </div>
     </div>
 
@@ -180,7 +177,7 @@
 
           <div class="relative flex-1 min-w-[180px] max-w-xs">
             <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-            <input id="attendanceSearch" type="text" placeholder="ស្វែងរកឈ្មោះ ឬ តួនាទី..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            <input id="attendanceSearch" type="text" placeholder="ស្វែងរកឈ្មោះ, តួនាទី ឬ ID..." class="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
 
           <select id="attendanceStatusFilter" class="px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
@@ -194,7 +191,7 @@
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
-          <button id="btnOpenScan" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-sm shadow-sm transition">
+          <button id="btnOpenScan" type="button" class="hidden">
             <i data-lucide="qr-code" class="w-4 h-4 text-amber-400"></i>
             <span>ស្កេន ចេញ-ចូល</span>
           </button>
@@ -216,8 +213,9 @@
                 <th class="py-3.5 px-4">ម៉ោងចូល</th>
                 <th class="py-3.5 px-4">ម៉ោងចេញ</th>
                 <th class="py-3.5 px-4">សរុបម៉ោង</th>
-                <th class="py-3.5 px-3 text-center">ថែមម៉ោង</th>
+                <th class="py-3.5 px-3 text-center">មកយឺត</th>
                 <th class="py-3.5 px-3 text-center">ចេញលឿន</th>
+                <th class="py-3.5 px-3 text-center">ថែមម៉ោង</th>
                 <th class="py-3.5 px-4">ស្ថានភាព</th>
                 <th class="py-3.5 px-4">កំណត់ចំណាំ</th>
                 <th class="py-3.5 px-4 text-right">សកម្មភាព</th>
@@ -455,7 +453,7 @@
             </button>
             <button id="btnDownloadShopQr" type="button" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-semibold transition">
               <i data-lucide="download" class="w-3.5 h-3.5"></i>
-              <span>ទាញយករូប QR (PNG)</span>
+              <span>ទាញយករូប QR (JPG)</span>
             </button>
           </div>
         </div>
@@ -623,11 +621,11 @@
                 <tr class="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-600">
                   <th class="py-3 px-4">បុគ្គលិក</th>
                   <th class="py-3 px-3 text-center">មកធ្វើការ</th>
-                  <th class="py-3 px-3 text-center">យឺត</th>
                   <th class="py-3 px-3 text-center">ច្បាប់</th>
                   <th class="py-3 px-3 text-center">អវត្តមាន</th>
-                  <th class="py-3 px-3 text-center">ថែមម៉ោង</th>
+                  <th class="py-3 px-3 text-center">មកយឺត</th>
                   <th class="py-3 px-3 text-center">ចេញលឿន</th>
+                  <th class="py-3 px-3 text-center">ថែមម៉ោង</th>
                   <th class="py-3 px-4 text-right">ប្រាក់ខែប៉ាន់ស្មាន</th>
                 </tr>
               </thead>
@@ -1420,6 +1418,15 @@
         return h * 60 + m;
       }
 
+      function formatDurationKh(totalMin) {
+        const mins = Math.max(0, Math.round(Number(totalMin) || 0));
+        const h = Math.floor(mins / 60);
+        const m = mins % 60;
+        if (h > 0 && m > 0) return `${h} ម៉ោង ${m} នាទី`;
+        if (h > 0) return `${h} ម៉ោង`;
+        return `${m} នាទី`;
+      }
+
       function calcWorkedHours(checkIn, checkOut) {
         const inMin = toMinutes(checkIn);
         const outMin = toMinutes(checkOut);
@@ -1452,6 +1459,7 @@
         const map = {
           present: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">មកធ្វើការ</span>',
           late: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-700 border border-amber-200">មកយឺត</span>',
+          early_leave: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-purple-50 text-purple-700 border border-purple-200">ចេញលឿន</span>',
           leave: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">សុំច្បាប់</span>',
           absent: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-rose-50 text-rose-700 border border-rose-200">អវត្តមាន</span>',
           unmarked: '<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 border border-slate-200">មិនទាន់កត់ត្រា</span>'
@@ -1504,22 +1512,6 @@
         confirmCallback = null;
       });
 
-      document.getElementById('btnResetDemo').addEventListener('click', () => {
-        showConfirm(
-          'កំណត់ទិន្នន័យឡើងវិញ?',
-          'ទិន្នន័យបច្ចុប្បន្នទាំងអស់នឹងត្រឡប់ទៅទិន្នន័យគំរូដើមវិញ។',
-          () => {
-            state = getInitialData();
-            selectedDate = DEFAULT_TODAY;
-            document.getElementById('attendanceDate').value = selectedDate;
-            saveState();
-            syncSecurityUi();
-            updateGsUi();
-            renderAll();
-            showToast('បានកំណត់ទិន្នន័យឡើងវិញដោយជោគជ័យ');
-          }
-        );
-      });
 
       const dateInput = document.getElementById('attendanceDate');
       dateInput.value = selectedDate;
@@ -1612,7 +1604,7 @@
         const filtered = activeStaff.filter(s => {
           const rec = dayRecords[s.id];
           const status = rec ? rec.status : 'unmarked';
-          const matchesQuery = !query || s.name.toLowerCase().includes(query) || s.role.toLowerCase().includes(query);
+          const matchesQuery = !query || s.name.toLowerCase().includes(query) || s.role.toLowerCase().includes(query) || (s.id || '').toLowerCase().includes(query);
           const matchesStatus = statusFilter === 'all' || status === statusFilter;
           return matchesQuery && matchesStatus;
         });
@@ -1644,19 +1636,24 @@
               <td class="py-3.5 px-4 text-xs text-slate-600 tabular-nums">${escapeHtml(s.shiftStart)} - ${escapeHtml(s.shiftEnd)}</td>
               <td class="py-3.5 px-4 font-medium tabular-nums ${rec.checkIn ? 'text-slate-900' : 'text-slate-400'}">${rec.checkIn || '--:--'}</td>
               <td class="py-3.5 px-4 font-medium tabular-nums ${rec.checkOut ? 'text-slate-900' : 'text-slate-400'}">${rec.checkOut || '--:--'}</td>
-              <td class="py-3.5 px-4 text-xs font-semibold tabular-nums text-slate-700">${worked ? `${worked} ម៉ោង` : '-'}</td>
+              <td class="py-3.5 px-4 text-xs font-semibold tabular-nums text-slate-700">${(() => { const im = toMinutes(rec.checkIn), om = toMinutes(rec.checkOut); return (im !== null && om !== null && om > im) ? formatDurationKh(om - im) : '-'; })()}</td>
+              <td class="py-3.5 px-3 text-center tabular-nums text-xs font-semibold">${(() => {
+                const sm = toMinutes(s.shiftStart), im = toMinutes(rec.checkIn);
+                const lateMin = (sm !== null && im !== null && (im - sm > 15)) ? (im - sm) : 0;
+                return lateMin > 0 ? `<span class="text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full">${formatDurationKh(lateMin)}</span>` : '-';
+              })()}</td>
+              <td class="py-3.5 px-3 text-center tabular-nums text-xs font-semibold">${(() => {
+                const em = toMinutes(s.shiftEnd), om = toMinutes(rec.checkOut);
+                const el = (em !== null && om !== null && (em - om >= 15)) ? (em - om) : 0;
+                return el > 0 ? `<span class="text-pink-700 bg-pink-50 px-2 py-0.5 rounded-full">${formatDurationKh(el)}</span>` : '-';
+              })()}</td>
               <td class="py-3.5 px-3 text-center tabular-nums text-xs font-semibold">${(() => {
                 const sm = toMinutes(s.shiftStart), em = toMinutes(s.shiftEnd);
                 const im = toMinutes(rec.checkIn), om = toMinutes(rec.checkOut);
                 let ot = 0;
                 if (sm !== null && im !== null && (sm - im >= 15)) ot += (sm - im);
                 if (em !== null && om !== null && (om - em >= 15)) ot += (om - em);
-                return ot > 0 ? `<span class="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">${(ot / 60).toFixed(2)}h</span>` : '-';
-              })()}</td>
-              <td class="py-3.5 px-3 text-center tabular-nums text-xs font-semibold">${(() => {
-                const em = toMinutes(s.shiftEnd), om = toMinutes(rec.checkOut);
-                const el = (em !== null && om !== null && (em - om >= 15)) ? (em - om) : 0;
-                return el > 0 ? `<span class="text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">${el} នា</span>` : '-';
+                return ot > 0 ? `<span class="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">${formatDurationKh(ot)}</span>` : '-';
               })()}</td>
               <td class="py-3.5 px-4">${getStatusBadge(rec.status)}</td>
               <td class="py-3.5 px-4 text-xs text-slate-500 max-w-[180px] truncate" title="${escapeHtml(rec.note)}">${escapeHtml(rec.note) || '-'}</td>
@@ -1690,12 +1687,12 @@
           const nowStr = getNowTimeStr();
           const shiftMin = toMinutes(staff.shiftStart);
           const nowMin = toMinutes(nowStr);
-          const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+          const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 15);
           state.attendance[selectedDate][staffId] = {
             status: isLate ? 'late' : 'present',
             checkIn: nowStr,
             checkOut: '',
-            note: isLate ? `មកយឺត ${nowMin - shiftMin} នាទី` : ''
+            note: isLate ? `មកយឺត ${formatDurationKh(nowMin - shiftMin)}` : ''
           };
           saveState();
           renderAttendance();
@@ -2149,12 +2146,16 @@
                 </div>
                 <div class="text-xs text-slate-600">កាលបរិច្ឆេទ៖ <span class="font-medium tabular-nums">${escapeHtml(r.date)}</span> • ${escapeHtml(r.reason)}</div>
               </div>
-              ${r.status === 'pending' ? `
-                <div class="flex items-center gap-2">
+              <div class="flex items-center gap-2">
+                ${r.status === 'pending' ? `
                   <button type="button" data-req-action="approve" data-id="${r.id}" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium transition">អនុម័ត</button>
                   <button type="button" data-req-action="reject" data-id="${r.id}" class="px-3 py-1.5 rounded-lg border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-medium transition">បដិសេធ</button>
-                </div>
-              ` : ''}
+                ` : ''}
+                <button type="button" data-req-action="delete" data-id="${r.id}" class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-slate-200 text-slate-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 text-xs font-medium transition" title="លុបសំណើ">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  <span>លុប</span>
+                </button>
+              </div>
             </div>
           `;
         }).join('');
@@ -2167,6 +2168,19 @@
         const id = btn.dataset.id;
         const req = state.requests.find(r => r.id === id);
         if (!req) return;
+
+        if (action === 'delete') {
+          showConfirm('លុបសំណើ?', `តើអ្នកចង់លុបសំណើរបស់ "${req.staffName || req.staffId}" ថ្ងៃ ${req.date} ចេញពីបញ្ជីមែនទេ?`, () => {
+            state.requests = state.requests.filter(r => r.id !== id);
+            if (req.type === 'leave' && state.attendance[req.date] && state.attendance[req.date][req.staffId] && state.attendance[req.date][req.staffId].status === 'leave') {
+              delete state.attendance[req.date][req.staffId];
+            }
+            saveState();
+            renderAll();
+            showToast('បានលុបសំណើរួចរាល់');
+          });
+          return;
+        }
 
         if (action === 'approve' && req.type === 'leave') {
           const conflictReq = state.requests.find(r => r.id !== req.id && r.type === 'leave' && r.status === 'approved' && r.date === req.date && r.staffId !== req.staffId);
@@ -2274,8 +2288,8 @@
           totLeave += r.leave;
           totAbsent += r.absent;
 
-          const dailyRate = r.staff.salary / 26;
-          const deduction = (r.absent * dailyRate) + (r.late * 2);
+          const dailyRate = r.staff.salary / 28;
+          const deduction = (r.absent * dailyRate) + ((r.late + (r.earlyLeave || 0)) * 2);
           const otPay = r.otHours * 2.5;
           const estPay = Math.max(0, r.staff.salary - deduction + otPay);
 
@@ -2286,11 +2300,11 @@
                 <div class="text-xs text-slate-500">${escapeHtml(r.staff.role)}</div>
               </td>
               <td class="py-3 px-3 text-center font-semibold text-emerald-600 tabular-nums">${r.present}</td>
-              <td class="py-3 px-3 text-center font-semibold text-amber-600 tabular-nums">${r.late}</td>
               <td class="py-3 px-3 text-center font-semibold text-sky-600 tabular-nums">${r.leave}</td>
               <td class="py-3 px-3 text-center font-semibold text-rose-600 tabular-nums">${r.absent}</td>
-              <td class="py-3 px-3 text-center font-semibold text-indigo-600 tabular-nums">${+(r.otHours.toFixed(2))}h</td>
-              <td class="py-3 px-3 text-center font-semibold text-amber-700 tabular-nums">${r.earlyLeave ? `${r.earlyLeave} ដង` : '-'}</td>
+              <td class="py-3 px-3 text-center font-semibold text-amber-600 tabular-nums">${r.late ? `${r.late} ដង` : '-'}</td>
+              <td class="py-3 px-3 text-center font-semibold text-pink-600 tabular-nums">${r.earlyLeave ? `${r.earlyLeave} ដង` : '-'}</td>
+              <td class="py-3 px-3 text-center font-semibold text-indigo-600 tabular-nums">${r.otHours > 0 ? formatDurationKh(Math.round(r.otHours * 60)) : '-'}</td>
               <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums">${(r.staff.isOwner || r.staff.role === 'ថៅកែហាង') && Number(r.staff.salary) === 0 ? 'ថៅកែហាង' : '$' + estPay.toFixed(2)}</td>
             </tr>
           `;
@@ -2332,8 +2346,8 @@
         const csvRows = [headers.join(',')];
 
         rows.forEach(r => {
-          const dailyRate = r.staff.salary / 26;
-          const estPay = Math.max(0, r.staff.salary - (r.absent * dailyRate + r.late * 2) + (r.otHours * 2.5));
+          const dailyRate = r.staff.salary / 28;
+          const estPay = Math.max(0, r.staff.salary - (r.absent * dailyRate + (r.late + (r.earlyLeave || 0)) * 2) + (r.otHours * 2.5));
           csvRows.push([
             `"${r.staff.name}"`,
             `"${r.staff.role}"`,
@@ -2485,7 +2499,7 @@
         if (!existing || (!existing.checkIn && existing.status !== 'leave' && existing.status !== 'absent')) {
           const shiftMin = toMinutes(staff.shiftStart);
           const nowMin = toMinutes(nowStr);
-          const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+          const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 15);
           state.attendance[selectedDate][staff.id] = {
             status: isLate ? 'late' : 'present',
             checkIn: nowStr,
@@ -2945,6 +2959,7 @@
           if (state.attendance[calSelectedDate] && state.attendance[calSelectedDate][sid]) {
             delete state.attendance[calSelectedDate][sid];
           }
+          state.requests = state.requests.filter(r => !(r.type === 'leave' && r.date === calSelectedDate && r.staffId === sid));
           saveState();
           renderAll();
           showToast('បានលុបថ្ងៃឈប់');
@@ -3044,7 +3059,7 @@
         const img = containerEl.querySelector('img');
         let dataUrl = '';
         if (canvas) {
-          dataUrl = canvas.toDataURL('image/png');
+          dataUrl = canvas.toDataURL('image/jpeg', 0.95);
         } else if (img && img.src) {
           dataUrl = img.src;
         }
@@ -3319,7 +3334,7 @@
         const btn = e.target.closest('button[data-download-qr]');
         if (!btn) return;
         const sid = btn.dataset.downloadQr;
-        downloadQrFromContainer(document.getElementById(`qr-card-${sid}`), `${sid.toUpperCase()}_qr.png`);
+        downloadQrFromContainer(document.getElementById(`qr-card-${sid}`), `${sid.toUpperCase()}_qr.jpg`);
       });
 
       // GOOGLE SHEETS SERVER (APPS SCRIPT) SYNC LOGIC
@@ -3823,12 +3838,12 @@
         const nowStr = getNowTimeStr();
         const shiftMin = toMinutes(staff.shiftStart);
         const nowMin = toMinutes(nowStr);
-        const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+        const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 15);
         const earlyOtMin = (shiftMin !== null && nowMin !== null && (shiftMin - nowMin >= 15)) ? (shiftMin - nowMin) : 0;
         const earlyOtHrs = earlyOtMin > 0 ? +(earlyOtMin / 60).toFixed(2) : 0;
         const inNote = earlyOtMin > 0
-          ? `OT ចូលមុនម៉ោង ${earlyOtMin} នាទី (${earlyOtHrs} ម៉ោង)`
-          : (isLate ? `ស្កេនចូលយឺត ${nowMin - shiftMin} នាទី` : 'ស្កេនចូលទាន់ម៉ោង');
+          ? `OT ចូលមុនម៉ោង ${formatDurationKh(earlyOtMin)}`
+          : (isLate ? `ស្កេនចូលយឺត ${formatDurationKh(nowMin - shiftMin)}` : 'ស្កេនចូលទាន់ម៉ោង');
         state.attendance[selectedDate][staff.id] = {
           status: isLate ? 'late' : 'present',
           checkIn: nowStr,
@@ -3902,13 +3917,13 @@
           showConfirm(
             'អ្នកចេញមុនម៉ោងហើយ',
             `ម៉ោងចេញវេនរបស់អ្នកគឺ ${staff.shiftEnd} (ចេញមុន ${earlyLeaveMin} នាទី)។ តើអ្នកពិតជាចង់ស្កេនចេញមែនទេ? (Yes / No)`,
-            () => commitCheckout(`ចេញមុនម៉ោង ${earlyLeaveMin} នាទី`, 0)
+            () => { existing.status = 'early_leave'; commitCheckout(`ចេញមុនម៉ោង ${formatDurationKh(earlyLeaveMin)}`, 0); }
           );
           return;
         }
         const lateOtMin = (shiftEndMin !== null && nowMin !== null && (nowMin - shiftEndMin >= 15)) ? (nowMin - shiftEndMin) : 0;
         const lateOtHrs = lateOtMin > 0 ? +(lateOtMin / 60).toFixed(2) : 0;
-        commitCheckout(lateOtMin > 0 ? `OT ចេញលើសម៉ោង ${lateOtMin} នាទី (${lateOtHrs} ម៉ោង)` : '', lateOtMin);
+        commitCheckout(lateOtMin > 0 ? `OT ចេញលើសម៉ោង ${formatDurationKh(lateOtMin)}` : '', lateOtMin);
       });
 
       document.getElementById('btnKioskRequestLeave').addEventListener('click', () => {
@@ -4246,7 +4261,7 @@
           if (!existing || (!existing.checkIn && existing.status !== 'leave' && existing.status !== 'absent')) {
             const shiftMin = toMinutes(staff.shiftStart);
             const nowMin = toMinutes(nowStr);
-            const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+            const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 15);
             state.attendance[selectedDate][staff.id] = {
               status: isLate ? 'late' : 'present',
               checkIn: nowStr,
