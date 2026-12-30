@@ -3887,6 +3887,11 @@
       });
 
       checkInitialAuth();
+
+      // Auto-pull latest Staff/PINs/Device IDs/Attendance from Google Sheet on startup
+      if (typeof gsConfig !== 'undefined' && typeof isValidGsUrl === 'function' && isValidGsUrl(gsConfig.url) && typeof gsPullAll === 'function') {
+        gsPullAll(true).catch(() => {});
+      }
       if (window.lucide) lucide.createIcons();
     })();
   </script>
