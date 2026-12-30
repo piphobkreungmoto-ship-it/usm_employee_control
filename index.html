@@ -141,7 +141,7 @@
             <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center"><i data-lucide="clock" class="w-4 h-4"></i></span>
           </div>
           <div id="kpiLate" class="mt-2 text-2xl font-bold text-amber-600 tabular-nums">0</div>
-          <div class="mt-1 text-xs text-slate-500">លើសម៉ោងកំណត់ &gt; ១០ នាទី</div>
+          <div class="mt-1 text-xs text-slate-500">ចូលលើសម៉ោង ≥១៥ នាទី</div>
         </button>
 
         <button type="button" data-kpi-filter="absent_leave" class="kpi-card text-left bg-white p-4 rounded-2xl border border-slate-200 shadow-sm hover:border-rose-300 transition">
@@ -152,6 +152,22 @@
           <div id="kpiAbsentLeave" class="mt-2 text-2xl font-bold text-rose-600 tabular-nums">0</div>
           <div class="mt-1 text-xs text-slate-500">ឈប់សម្រាក ឬ មិនទាន់កត់ត្រា</div>
         </button>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-left">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">ថែមម៉ោង</span>
+            <span class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center"><i data-lucide="alarm-clock-plus" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiOt" class="mt-2 text-2xl font-bold text-indigo-600 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-500">ចូលមុន/ចេញលើស ≥១៥នាទី</div>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm text-left">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500">ចេញលឿន</span>
+            <span class="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center"><i data-lucide="log-out" class="w-4 h-4"></i></span>
+          </div>
+          <div id="kpiEarlyLeave" class="mt-2 text-2xl font-bold text-purple-600 tabular-nums">0</div>
+          <div class="mt-1 text-xs text-slate-500">ចេញមុនម៉ោង ≥១៥នាទី</div>
+        </div>
       </div>
 
       <!-- Filter & Quick Actions Bar -->
@@ -200,6 +216,8 @@
                 <th class="py-3.5 px-4">ម៉ោងចូល</th>
                 <th class="py-3.5 px-4">ម៉ោងចេញ</th>
                 <th class="py-3.5 px-4">សរុបម៉ោង</th>
+                <th class="py-3.5 px-3 text-center">ថែមម៉ោង</th>
+                <th class="py-3.5 px-3 text-center">ចេញលឿន</th>
                 <th class="py-3.5 px-4">ស្ថានភាព</th>
                 <th class="py-3.5 px-4">កំណត់ចំណាំ</th>
                 <th class="py-3.5 px-4 text-right">សកម្មភាព</th>
@@ -263,7 +281,7 @@
               <select id="reqLeaveKind" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ច្បាប់ផ្ទាល់ខ្លួន">ច្បាប់ផ្ទាល់ខ្លួន</option>
                 <option value="ច្បាប់ឈឺ">ច្បាប់ឈឺ</option>
-                <option value="ច្បាប់ប្រចាំឆ្នាំ">ច្បាប់ប្រចាំឆ្នាំ</option>
+                <option value="ច្បាប់ប្រចាំខែ">ច្បាប់ប្រចាំខែ</option>
               </select>
             </div>
             <div id="otHoursWrap" class="hidden">
@@ -379,7 +397,7 @@
               <select id="calQuickKind" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-amber-500">
                 <option value="ច្បាប់ផ្ទាល់ខ្លួន">ច្បាប់ផ្ទាល់ខ្លួន</option>
                 <option value="ច្បាប់ឈឺ">ច្បាប់ឈឺ</option>
-                <option value="ច្បាប់ប្រចាំឆ្នាំ">ច្បាប់ប្រចាំឆ្នាំ</option>
+                <option value="ច្បាប់ប្រចាំខែ">ច្បាប់ប្រចាំខែ</option>
                 <option value="absent">អវត្តមាន</option>
               </select>
               <input id="calQuickNote" type="text" placeholder="មូលហេតុ/ចំណាំ..." class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500" />
@@ -417,14 +435,14 @@
             </div>
             <h2 class="text-lg font-bold text-slate-900">QR សម្រាប់បុគ្គលិកស្កេនពីទូរស័ព្ទ</h2>
             <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
-              ដាក់អេក្រង់នេះនៅតុគិតលុយ ដើម្បីឲ្យបុគ្គលិកប្រើកាមេរ៉ាទូរស័ព្ទផ្ទាល់ខ្លួនស្កេនចូល-ចេញ។ កូដ QR នេះ<strong>ថេរមិនផ្លាស់ប្តូរ (Static QR)</strong> អ្នកអាចទាញយក ឬបោះពុម្ពបិទនៅតុគិតលុយប្រើរហូតបាន ដោយផ្ទៀងផ្ទាត់សុវត្ថិភាពតាម <strong>Device ID + GPS (20–100m) + PIN</strong> ជំនួស។
+              ដាក់អេក្រង់នេះនៅតុគិតលុយ ដើម្បីឲ្យបុគ្គលិកប្រើកាមេរ៉ាទូរស័ព្ទផ្ទាល់ខ្លួនស្កេនចូល-ចេញ។ កូដ QR នេះ<strong>ថេរមិនផ្លាស់ប្តូរ (Static QR)</strong> អ្នកអាចទាញយក ឬបោះពុម្ពបិទនៅតុគិតលុយប្រើរហូតបាន ដោយផ្ទៀងផ្ទាត់សុវត្ថិភាពតាម <strong>Device ID + GPS (&lt;100m) + PIN</strong> ជំនួស។
             </p>
           </div>
           <div class="bg-slate-50 p-3 rounded-xl border border-slate-200/80 text-xs text-slate-600 space-y-1">
             <div><strong class="text-slate-800">ជំហានប្រើប្រាស់៖</strong></div>
             <div>១. បុគ្គលិកបើកកាមេរ៉ាទូរស័ព្ទ ស្កេន QR នៅលើអេក្រង់ហាង។</div>
             <div>២. ទិន្នន័យកូដហាងភ្ជាប់ Token និងកាលបរិច្ឆេទបច្ចុប្បន្ន (<span id="qrShopDate" class="font-semibold tabular-nums">2026-12-22</span>)។</div>
-            <div>៣. ផ្ទៀងផ្ទាត់អត្តលេខ (<span class="font-mono">USM-001</span> ដល់ <span class="font-mono">USM-009</span>) និងលេខ PIN ផ្ទាល់ខ្លួន។</div>
+            <div>៣. ផ្ទៀងផ្ទាត់អត្តលេខ (<span class="font-mono">ឧ.USM-003</span>) និងលេខ PIN ផ្ទាល់ខ្លួន។</div>
           </div>
           <div class="space-y-1.5">
             <label for="qrBaseUrlInput" class="block text-[11px] font-semibold text-slate-600">តំណភ្ជាប់កម្មវិធី (GitHub Pages URL) សម្រាប់ឲ្យកាមេរ៉ាទូរស័ព្ទបើកផ្ទាល់៖</label>
@@ -451,7 +469,7 @@
               <i data-lucide="shield-alert" class="w-5 h-5 text-amber-500"></i>
               <span>លក្ខខណ្ឌសុវត្ថិភាពពេលបុគ្គលិកស្កេន</span>
             </h3>
-            <p class="text-xs text-slate-500 mt-0.5">កំណត់ Wi-Fi ហាង ចម្ងាយអនុញ្ញាត (២០–៥០ ម៉ែត្រ) និង ការចងភ្ជាប់ទូរស័ព្ទបុគ្គលិក</p>
+            <p class="text-xs text-slate-500 mt-0.5">កំណត់ Wi-Fi ហាង ចម្ងាយអនុញ្ញាត (<១០០ម៉ែត្រ) និង ការចងភ្ជាប់ទូរស័ព្ទបុគ្គលិក</p>
           </div>
           <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-xs font-semibold">សិទ្ធិថៅកែហាង</span>
         </div>
@@ -463,7 +481,7 @@
           </div>
 
           <div>
-            <label for="secMaxDistance" class="block text-xs font-semibold text-slate-600 mb-1">ចម្ងាយអនុញ្ញាត (20–100m)</label>
+            <label for="secMaxDistance" class="block text-xs font-semibold text-slate-600 mb-1">ចម្ងាយអនុញ្ញាត (<100m)</label>
             <div class="flex items-center gap-2">
               <input id="secMaxDistance" type="range" min="20" max="100" step="5" value="50" class="flex-1 accent-amber-500" />
               <span id="secMaxDistanceVal" class="text-sm font-bold text-slate-900 tabular-nums w-12 text-right">50m</span>
@@ -502,7 +520,7 @@
             </label>
             <label class="inline-flex items-center gap-2 cursor-pointer font-medium">
               <input id="secRequireGps" type="checkbox" checked class="accent-slate-900 w-4 h-4" />
-              <span>តម្រូវឲ្យស្ថិតក្នុងចម្ងាយ 20–50 ម៉ែត្រ</span>
+              <span>តម្រូវឲ្យស្ថិតក្នុងចម្ងាយ <100m</span>
             </label>
           </div>
         </form>
@@ -602,6 +620,7 @@
                   <th class="py-3 px-3 text-center">ច្បាប់</th>
                   <th class="py-3 px-3 text-center">អវត្តមាន</th>
                   <th class="py-3 px-3 text-center">ថែមម៉ោង</th>
+                  <th class="py-3 px-3 text-center">ចេញលឿន</th>
                   <th class="py-3 px-4 text-right">ប្រាក់ខែប៉ាន់ស្មាន</th>
                 </tr>
               </thead>
@@ -697,6 +716,16 @@
           <div>
             <label for="staffPhone" class="block text-xs font-semibold text-slate-600 mb-1">លេខទូរស័ព្ទ</label>
             <input id="staffPhone" type="text" placeholder="012 345 678" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="staffIdCard" class="block text-xs font-semibold text-slate-600 mb-1">លេខអត្តសញ្ញាណប័ណ្ណ</label>
+            <input id="staffIdCard" type="text" placeholder="ឧ. 010203040" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label for="staffAddress" class="block text-xs font-semibold text-slate-600 mb-1">អាស័យដ្ឋាន</label>
+            <input id="staffAddress" type="text" placeholder="ឧ. ភូមិ/ឃុំ/ស្រុក/ខេត្ត" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
           </div>
         </div>
         <div class="grid grid-cols-2 gap-3">
@@ -814,7 +843,7 @@
         </button>
       </form>
 
-      <!-- Security Rules Verification Box (Device / Wi-Fi / GPS 20-50m) -->
+      <!-- Security Rules Verification Box (Device / Wi-Fi / GPS <100m) -->
       <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 text-xs font-bold text-slate-800">
@@ -1039,6 +1068,11 @@
         </div>
       </div>
 
+      <div id="kioskLateWarningBanner" class="hidden rounded-2xl px-4 py-3 text-xs font-bold border border-rose-500/60 bg-rose-500/20 text-rose-200 text-left flex items-center gap-2">
+        <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0"></i>
+        <span id="kioskLateWarningText">អ្នកយឺតច្រើនដងហើយ ក្នុងខែនេះ។</span>
+      </div>
+
       <div id="kioskAutoStatus" class="hidden rounded-2xl px-4 py-3 text-sm font-semibold border text-left"></div>
 
       <!-- 3 Main Employee Actions -->
@@ -1096,7 +1130,7 @@
           <select id="kioskLeaveKind" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-sky-500">
             <option value="ច្បាប់ផ្ទាល់ខ្លួន">ច្បាប់ផ្ទាល់ខ្លួន</option>
             <option value="ច្បាប់ឈឺ">ច្បាប់ឈឺ</option>
-            <option value="ច្បាប់ប្រចាំឆ្នាំ">ច្បាប់ប្រចាំឆ្នាំ</option>
+            <option value="ច្បាប់ប្រចាំខែ">ច្បាប់ប្រចាំខែ</option>
           </select>
         </div>
         <div>
@@ -1151,7 +1185,11 @@
         <div id="kioskCalGrid" class="grid grid-cols-7 text-center text-xs"></div>
       </div>
 
-      <div id="kioskCalList" class="space-y-1.5"></div>
+      <div id="kioskCalPickBar" class="flex items-center justify-between gap-2 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 text-xs">
+        <span class="text-indigo-900 font-semibold">រើសថ្ងៃឈប់ប្រចាំខែ៖ <strong id="kioskCalPickCount">0</strong> / 2 ថ្ងៃ</span>
+        <button id="btnKioskCalSubmit" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white font-semibold transition" disabled>ដាក់ស្នើ</button>
+      </div>
+      <div id="kioskCalList" class="space-y-1.5 max-h-36 overflow-y-auto"></div>
     </div>
   </div>
 
@@ -1532,10 +1570,28 @@
           }
         });
 
+        let otCountToday = 0, earlyLeaveCountToday = 0;
+        const todayMapForKpi = state.attendance[selectedDate] || {};
+        activeStaff.forEach(s => {
+          const rec = todayMapForKpi[s.id];
+          if (!rec) return;
+          const sm = toMinutes(s.shiftStart), em = toMinutes(s.shiftEnd);
+          const im = toMinutes(rec.checkIn), om = toMinutes(rec.checkOut);
+          if ((sm !== null && im !== null && (sm - im >= 15)) || (em !== null && om !== null && (om - em >= 15))) {
+            otCountToday++;
+          }
+          if (em !== null && om !== null && (em - om >= 15)) {
+            earlyLeaveCountToday++;
+          }
+        });
         document.getElementById('kpiTotal').textContent = activeStaff.length;
         document.getElementById('kpiPresent').textContent = presentCount;
         document.getElementById('kpiLate').textContent = lateCount;
         document.getElementById('kpiAbsentLeave').textContent = absentLeaveCount;
+        const kpiOtEl = document.getElementById('kpiOt');
+        if (kpiOtEl) kpiOtEl.textContent = otCountToday;
+        const kpiElEl = document.getElementById('kpiEarlyLeave');
+        if (kpiElEl) kpiElEl.textContent = earlyLeaveCountToday;
 
         const filtered = activeStaff.filter(s => {
           const rec = dayRecords[s.id];
@@ -1573,6 +1629,19 @@
               <td class="py-3.5 px-4 font-medium tabular-nums ${rec.checkIn ? 'text-slate-900' : 'text-slate-400'}">${rec.checkIn || '--:--'}</td>
               <td class="py-3.5 px-4 font-medium tabular-nums ${rec.checkOut ? 'text-slate-900' : 'text-slate-400'}">${rec.checkOut || '--:--'}</td>
               <td class="py-3.5 px-4 text-xs font-semibold tabular-nums text-slate-700">${worked ? `${worked} ម៉ោង` : '-'}</td>
+              <td class="py-3.5 px-3 text-center tabular-nums text-xs font-semibold">${(() => {
+                const sm = toMinutes(s.shiftStart), em = toMinutes(s.shiftEnd);
+                const im = toMinutes(rec.checkIn), om = toMinutes(rec.checkOut);
+                let ot = 0;
+                if (sm !== null && im !== null && (sm - im >= 15)) ot += (sm - im);
+                if (em !== null && om !== null && (om - em >= 15)) ot += (om - em);
+                return ot > 0 ? `<span class="text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full">${(ot / 60).toFixed(2)}h</span>` : '-';
+              })()}</td>
+              <td class="py-3.5 px-3 text-center tabular-nums text-xs font-semibold">${(() => {
+                const em = toMinutes(s.shiftEnd), om = toMinutes(rec.checkOut);
+                const el = (em !== null && om !== null && (em - om >= 15)) ? (em - om) : 0;
+                return el > 0 ? `<span class="text-amber-800 bg-amber-50 px-2 py-0.5 rounded-full">${el} នា</span>` : '-';
+              })()}</td>
               <td class="py-3.5 px-4">${getStatusBadge(rec.status)}</td>
               <td class="py-3.5 px-4 text-xs text-slate-500 max-w-[180px] truncate" title="${escapeHtml(rec.note)}">${escapeHtml(rec.note) || '-'}</td>
               <td class="py-3.5 px-4 text-right">
@@ -1676,7 +1745,7 @@
 
       function renderStaff() {
         const query = document.getElementById('staffSearch').value.trim().toLowerCase();
-        const list = state.staff.filter(s => !query || s.name.toLowerCase().includes(query) || s.role.toLowerCase().includes(query) || s.phone.includes(query));
+        const list = state.staff.filter(s => !query || s.name.toLowerCase().includes(query) || s.role.toLowerCase().includes(query) || (s.phone || '').includes(query) || (s.idCard || '').includes(query) || (s.address || '').toLowerCase().includes(query));
         const grid = document.getElementById('staffGrid');
 
         if (list.length === 0) {
@@ -1714,6 +1783,14 @@
                   <span class="text-slate-400 block">ម៉ោងវេន</span>
                   <span class="font-medium text-slate-800 tabular-nums">${escapeHtml(s.shiftStart)} - ${escapeHtml(s.shiftEnd)}</span>
                 </div>
+                <div>
+                  <span class="text-slate-400 block">លេខអត្តសញ្ញាណប័ណ្ណ</span>
+                  <span class="font-mono font-medium text-slate-800 tabular-nums">${escapeHtml(s.idCard) || '-'}</span>
+                </div>
+                <div>
+                  <span class="text-slate-400 block">អាស័យដ្ឋាន</span>
+                  <span class="font-medium text-slate-800">${escapeHtml(s.address) || '-'}</span>
+                </div>
                 <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
                   <span class="text-slate-500">កូដស្កេន (ID)</span>
                   <span class="font-mono font-semibold text-slate-800 bg-white px-2 py-0.5 rounded border border-slate-200">${escapeHtml(s.id.toUpperCase())}</span>
@@ -1732,16 +1809,7 @@
                       return `<span class="font-mono text-[11px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">${escapeHtml(s.deviceId)}</span>`;
                     })()}
                   </div>
-                  <div class="flex items-center justify-end gap-1.5">
-                    <button type="button" data-staff-action="bind-device" data-id="${s.id}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-[11px] font-semibold transition">
-                      <i data-lucide="smartphone" class="w-3 h-3"></i>
-                      <span>ចងទូរស័ព្ទនេះ</span>
-                    </button>
-                    ${s.deviceId ? `<button type="button" data-staff-action="reset-device" data-id="${s.id}" class="inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-white hover:bg-rose-50 text-rose-600 border border-rose-200 text-[11px] font-semibold transition">
-                      <i data-lucide="unlink" class="w-3 h-3"></i>
-                      <span>ដោះការចង</span>
-                    </button>` : ''}
-                  </div>
+
                 </div>
                 <div class="col-span-2 pt-1 border-t border-slate-200/70 flex items-center justify-between">
                   <span class="text-slate-500">លេខកូដ PIN</span>
@@ -1783,25 +1851,7 @@
         const staff = state.staff.find(s => s.id === id);
         if (!staff) return;
 
-        if (action === 'bind-device') {
-          const devToken = getCurrentDeviceToken();
-          staff.deviceId = devToken;
-          staff.deviceBoundAt = `${DEFAULT_TODAY} ${getNowTimeStr()}`;
-          saveState();
-          renderStaff();
-          showToast(`បានចុះឈ្មោះទូរស័ព្ទនេះ (${devToken}) សម្រាប់ ${staff.name}`);
-          return;
-        }
-        if (action === 'reset-device') {
-          showConfirm('ដោះការចងទូរស័ព្ទ?', `តើអ្នកចង់ដោះការចងទូរស័ព្ទ (${staff.deviceId}) របស់ "${staff.name}" ដើម្បីចុះឈ្មោះទូរស័ព្ទថ្មីមែនទេ?`, () => {
-            staff.deviceId = '';
-            staff.deviceBoundAt = '';
-            saveState();
-            renderStaff();
-            showToast(`បានដោះការចងទូរស័ព្ទរបស់ ${staff.name}`);
-          });
-          return;
-        }
+
         if (action === 'toggle-pin') {
           const card = btn.closest('.bg-white');
           const span = card ? card.querySelector('.staff-pin-val') : null;
@@ -1820,6 +1870,8 @@
           document.getElementById('staffName').value = staff.name;
           document.getElementById('staffRole').value = staff.role;
           document.getElementById('staffPhone').value = staff.phone;
+          document.getElementById('staffIdCard').value = staff.idCard || '';
+          document.getElementById('staffAddress').value = staff.address || '';
           document.getElementById('staffShiftStart').value = staff.shiftStart;
           document.getElementById('staffShiftEnd').value = staff.shiftEnd;
           document.getElementById('staffSalary').value = staff.salary;
@@ -1943,6 +1995,8 @@
           name: document.getElementById('staffName').value.trim(),
           role: document.getElementById('staffRole').value.trim(),
           phone: document.getElementById('staffPhone').value.trim(),
+          idCard: document.getElementById('staffIdCard').value.trim(),
+          address: document.getElementById('staffAddress').value.trim(),
           shiftStart: document.getElementById('staffShiftStart').value,
           shiftEnd: document.getElementById('staffShiftEnd').value,
           salary: document.getElementById('staffSalary').value === '' ? 0 : Math.max(0, Number(document.getElementById('staffSalary').value)),
@@ -2079,6 +2133,22 @@
         const req = state.requests.find(r => r.id === id);
         if (!req) return;
 
+        if (action === 'approve' && req.type === 'leave') {
+          const conflictReq = state.requests.find(r => r.id !== req.id && r.type === 'leave' && r.status === 'approved' && r.date === req.date && r.staffId !== req.staffId);
+          let conflictStaffName = conflictReq ? (conflictReq.staffName || (state.staff.find(s => s.id === conflictReq.staffId)?.name) || conflictReq.staffId) : '';
+          if (!conflictStaffName && state.attendance[req.date]) {
+            const otherEntry = Object.entries(state.attendance[req.date]).find(([sid, rec]) => sid !== req.staffId && rec && rec.status === 'leave');
+            if (otherEntry) {
+              const os = state.staff.find(s => s.id === otherEntry[0]);
+              conflictStaffName = os ? os.name : otherEntry[0];
+            }
+          }
+          if (conflictStaffName) {
+            showToast(`មិនអាចអនុម័តបានទេ — ថ្ងៃ ${req.date} មាន ${conflictStaffName} ឈប់រួចហើយ (១ ថ្ងៃបានតែ ១ នាក់)`, 'error');
+            return;
+          }
+        }
+        let autoRejectedNames = [];
         req.status = action === 'approve' ? 'approved' : 'rejected';
         if (action === 'approve' && req.type === 'leave') {
           if (!state.attendance[req.date]) state.attendance[req.date] = {};
@@ -2088,10 +2158,23 @@
             checkOut: '',
             note: req.leaveKind || 'សុំច្បាប់'
           };
+          // Auto-reject other pending leave requests on the same date with message to pick another day
+          state.requests.forEach(other => {
+            if (other.id !== req.id && other.type === 'leave' && other.status === 'pending' && other.date === req.date && other.staffId !== req.staffId) {
+              other.status = 'rejected';
+              other.rejectMessage = `ស្នើរើសថ្ងៃឈប់ផ្សេង (ថ្ងៃ ${req.date} ត្រូវបានអនុម័តឱ្យបុគ្គលិកផ្សេងរួចហើយ)`;
+              const oName = other.staffName || (state.staff.find(s => s.id === other.staffId)?.name) || other.staffId;
+              autoRejectedNames.push(oName);
+            }
+          });
         }
         saveState();
         renderAll();
-        showToast(action === 'approve' ? 'បានអនុម័តសំណើ' : 'បានបដិសេធសំណើ');
+        if (action === 'approve' && autoRejectedNames.length > 0) {
+          showToast(`បានអនុម័ត និងផ្ញើសារ «ស្នើរើសថ្ងៃឈប់ផ្សេង» ទៅ ${autoRejectedNames.join(', ')}`, 'warning');
+        } else {
+          showToast(action === 'approve' ? 'បានអនុម័តសំណើ' : 'បានបដិសេធសំណើ');
+        }
       });
 
       const reportMonthInput = document.getElementById('reportMonth');
@@ -2101,17 +2184,34 @@
       function getMonthlyStats(monthStr) {
         const stats = {};
         state.staff.forEach(s => {
-          stats[s.id] = { staff: s, present: 0, late: 0, leave: 0, absent: 0, otHours: 0 };
+          stats[s.id] = { staff: s, present: 0, late: 0, leave: 0, absent: 0, otHours: 0, earlyLeave: 0 };
         });
 
         Object.entries(state.attendance).forEach(([date, dayMap]) => {
           if (!date.startsWith(monthStr)) return;
-          Object.entries(dayMap).forEach(([staffId, rec]) => {
-            if (!stats[staffId]) return;
-            if (rec.status === 'present') stats[staffId].present++;
-            else if (rec.status === 'late') stats[staffId].late++;
-            else if (rec.status === 'leave') stats[staffId].leave++;
-            else if (rec.status === 'absent') stats[staffId].absent++;
+          state.staff.forEach(s => {
+            if (s.status !== 'active' || !stats[s.id]) return;
+            const rec = dayMap ? dayMap[s.id] : null;
+            if (!rec) {
+              stats[s.id].absent++;
+              return;
+            }
+            if (rec.status === 'leave') {
+              stats[s.id].leave++;
+            } else if (!rec.checkIn && !rec.checkOut) {
+              stats[s.id].absent++;
+            } else {
+              const sm = toMinutes(s.shiftStart), em = toMinutes(s.shiftEnd);
+              const im = toMinutes(rec.checkIn), om = toMinutes(rec.checkOut);
+              let dayOtMin = 0;
+              if (sm !== null && im !== null && (sm - im >= 15)) dayOtMin += (sm - im);
+              if (em !== null && om !== null && (om - em >= 15)) dayOtMin += (om - em);
+              if (dayOtMin > 0) stats[s.id].otHours += +(dayOtMin / 60).toFixed(2);
+              if (em !== null && om !== null && (em - om >= 15)) stats[s.id].earlyLeave++;
+              if (rec.status === 'present') stats[s.id].present++;
+              else if (rec.status === 'late') stats[s.id].late++;
+              else if (rec.status === 'absent') stats[s.id].absent++;
+            }
           });
         });
 
@@ -2128,11 +2228,13 @@
         const monthStr = reportMonthInput.value || DEFAULT_TODAY.slice(0, 7);
         const rows = getMonthlyStats(monthStr);
 
-        let totPresent = 0, totLate = 0, totLeave = 0, totAbsent = 0;
+        let totPresent = 0, totLate = 0, totLeave = 0, totAbsent = 0, totOt = 0, totEarlyLeave = 0;
         const tbody = document.getElementById('reportTableBody');
 
         tbody.innerHTML = rows.map(r => {
           totPresent += r.present;
+          totOt += (Number(r.otHours) > 0 ? 1 : 0);
+          totEarlyLeave += (Number(r.earlyLeave) || 0);
           totLate += r.late;
           totLeave += r.leave;
           totAbsent += r.absent;
@@ -2152,7 +2254,8 @@
               <td class="py-3 px-3 text-center font-semibold text-amber-600 tabular-nums">${r.late}</td>
               <td class="py-3 px-3 text-center font-semibold text-sky-600 tabular-nums">${r.leave}</td>
               <td class="py-3 px-3 text-center font-semibold text-rose-600 tabular-nums">${r.absent}</td>
-              <td class="py-3 px-3 text-center font-semibold text-indigo-600 tabular-nums">${r.otHours}h</td>
+              <td class="py-3 px-3 text-center font-semibold text-indigo-600 tabular-nums">${+(r.otHours.toFixed(2))}h</td>
+              <td class="py-3 px-3 text-center font-semibold text-amber-700 tabular-nums">${r.earlyLeave ? `${r.earlyLeave} ដង` : '-'}</td>
               <td class="py-3 px-4 text-right font-bold text-slate-900 tabular-nums">${(r.staff.isOwner || r.staff.role === 'ថៅកែហាង') && Number(r.staff.salary) === 0 ? 'ថៅកែហាង' : '$' + estPay.toFixed(2)}</td>
             </tr>
           `;
@@ -2163,10 +2266,10 @@
         chartInstance = new Chart(ctx, {
           type: 'doughnut',
           data: {
-            labels: ['មកធ្វើការ', 'មកយឺត', 'សុំច្បាប់', 'អវត្តមាន'],
+            labels: ['មកធ្វើការ', 'មកយឺត', 'សុំច្បាប់', 'អវត្តមាន', 'ថែមម៉ោង', 'ចេញលឿន'],
             datasets: [{
-              data: [totPresent, totLate, totLeave, totAbsent],
-              backgroundColor: ['#10b981', '#f59e0b', '#0ea5e9', '#f43f5e'],
+              data: [totPresent, totLate, totLeave, totAbsent, totOt, totEarlyLeave],
+              backgroundColor: ['#10b981', '#f59e0b', '#0ea5e9', '#f43f5e', '#6366f1', '#a855f7'],
               borderWidth: 2,
               borderColor: '#ffffff'
             }]
@@ -2357,7 +2460,8 @@
           playScanBeep(true);
           banner.className = 'p-3.5 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-900 text-sm';
           banner.innerHTML = `<div class="font-bold">${escapeHtml(staff.name)} — ស្កេនចូលធ្វើការជោគជ័យ!</div><div class="text-xs mt-0.5">ម៉ោងចូល៖ <span class="font-semibold tabular-nums">${nowStr}</span> (${isLate ? 'មកយឺត' : 'ទាន់ម៉ោង'}) • ផ្ទៀងផ្ទាត់ PIN រួចរាល់</div>`;
-          showToast(`${staff.name} ស្កេនចូលម៉ោង ${nowStr}`);
+          updateKioskLateWarning(staff);
+        showToast(`${staff.name} ស្កេនចូលម៉ោង ${nowStr}`);
         } else if (existing.checkIn && !existing.checkOut) {
           existing.checkOut = nowStr;
           playScanBeep(true);
@@ -2470,7 +2574,7 @@
           return;
         }
 
-        // Enforce Registered Device + Shop Wi-Fi + Geofence Distance (20-50m)
+        // Enforce Registered Device + Shop Wi-Fi + Geofence Distance (<100m)
         const secCheck = evaluateSecurityChecks();
         if (!secCheck.ok) {
           clearPinPanel();
@@ -2960,7 +3064,7 @@
         if (window.lucide) lucide.createIcons();
       }
 
-      // SECURITY RULES LOGIC (DEVICE BINDING, SHOP WI-FI, GEOFENCE 20-50m)
+      // SECURITY RULES LOGIC (DEVICE BINDING, SHOP WI-FI, GEOFENCE <100m)
       function getSecurityConfig() {
         if (!state.security) state.security = getInitialData().security;
         return state.security;
@@ -3484,12 +3588,46 @@
         });
       }
 
+      function getMonthlySevereLateCount(staff, monthStr) {
+        if (!staff) return 0;
+        const shiftMin = toMinutes(staff.shiftStart);
+        if (shiftMin === null) return 0;
+        let count = 0;
+        Object.entries(state.attendance || {}).forEach(([dateStr, dayMap]) => {
+          if (!dateStr.startsWith(monthStr) || !dayMap || !dayMap[staff.id]) return;
+          const rec = dayMap[staff.id];
+          if (!rec.checkIn) return;
+          const inMin = toMinutes(rec.checkIn);
+          if (inMin !== null && (inMin - shiftMin >= 15)) {
+            count++;
+          }
+        });
+        return count;
+      }
+
+      function updateKioskLateWarning(staff) {
+        const banner = document.getElementById('kioskLateWarningBanner');
+        const txt = document.getElementById('kioskLateWarningText');
+        if (!banner || !txt || !staff) return;
+        const monthStr = (selectedDate || DEFAULT_TODAY).slice(0, 7);
+        const severeLateCount = getMonthlySevereLateCount(staff, monthStr);
+        if (severeLateCount >= 3) {
+          txt.textContent = `អ្នកយឺតច្រើនដងហើយ ក្នុងខែនេះ។ (យឺត ≥15 នាទី ចំនួន ${severeLateCount} ដង)`;
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+      }
+
       function updateKioskEmployeeHeader(staff) {
         const lbl = document.getElementById('kioskEmployeeLabel');
         if (lbl) lbl.textContent = staff ? `${staff.id.toUpperCase()} • ${staff.name}` : 'ទម្រង់បុគ្គលិក';
         const devEl = document.getElementById('kioskDeviceIdText');
         if (devEl) devEl.textContent = getCurrentDeviceToken();
-        if (staff) checkKioskSecurityConditions(staff);
+        if (staff) {
+          checkKioskSecurityConditions(staff);
+          updateKioskLateWarning(staff);
+        }
       }
 
       const btnKioskCopyDev = document.getElementById('btnKioskCopyDeviceId');
@@ -3550,18 +3688,26 @@
         const shiftMin = toMinutes(staff.shiftStart);
         const nowMin = toMinutes(nowStr);
         const isLate = shiftMin !== null && nowMin !== null && (nowMin - shiftMin > 10);
+        const earlyOtMin = (shiftMin !== null && nowMin !== null && (shiftMin - nowMin >= 15)) ? (shiftMin - nowMin) : 0;
+        const earlyOtHrs = earlyOtMin > 0 ? +(earlyOtMin / 60).toFixed(2) : 0;
+        const inNote = earlyOtMin > 0
+          ? `OT ចូលមុនម៉ោង ${earlyOtMin} នាទី (${earlyOtHrs} ម៉ោង)`
+          : (isLate ? `ស្កេនចូលយឺត ${nowMin - shiftMin} នាទី` : 'ស្កេនចូលទាន់ម៉ោង');
         state.attendance[selectedDate][staff.id] = {
           status: isLate ? 'late' : 'present',
           checkIn: nowStr,
           checkOut: '',
-          note: isLate ? `ស្កេនចូលយឺត ${nowMin - shiftMin} នាទី` : 'ស្កេនចូលទាន់ម៉ោង'
+          note: inNote,
+          otMinutes: earlyOtMin
         };
         saveState();
         renderAll();
         playScanBeep(true);
         if (statusBox) {
           statusBox.className = 'rounded-2xl px-4 py-3 text-sm font-semibold border border-emerald-500/40 bg-emerald-500/15 text-emerald-300';
-          statusBox.textContent = `✓ ${staff.name} ស្កេនចូលម៉ោង ${nowStr} (${isLate ? 'មកយឺត' : 'ទាន់ម៉ោង'})`;
+          statusBox.textContent = earlyOtMin > 0
+            ? `✓ ${staff.name} ស្កេនចូលម៉ោង ${nowStr} • OT ចូលមុន ${earlyOtMin} នាទី`
+            : `✓ ${staff.name} ស្កេនចូលម៉ោង ${nowStr} (${isLate ? 'មកយឺត' : 'ទាន់ម៉ោង'})`;
           statusBox.classList.remove('hidden');
         }
         showToast(`${staff.name} ស្កេនចូលម៉ោង ${nowStr}`);
@@ -3591,17 +3737,42 @@
           return;
         }
         const nowStr = getNowTimeStr();
-        existing.checkOut = nowStr;
-        saveState();
-        renderAll();
-        playScanBeep(true);
-        const hrs = calcWorkedHours(existing.checkIn, nowStr);
-        if (statusBox) {
-          statusBox.className = 'rounded-2xl px-4 py-3 text-sm font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300';
-          statusBox.textContent = `✓ ${staff.name} ស្កេនចេញម៉ោង ${nowStr}${hrs ? ` • ${hrs} ម៉ោង` : ''}`;
-          statusBox.classList.remove('hidden');
+        const shiftEndMin = toMinutes(staff.shiftEnd);
+        const nowMin = toMinutes(nowStr);
+        const commitCheckout = (extraNote, lateOtMin) => {
+          existing.checkOut = nowStr;
+          if (lateOtMin > 0) {
+            existing.otMinutes = (Number(existing.otMinutes) || 0) + lateOtMin;
+          }
+          if (extraNote) {
+            existing.note = existing.note ? `${existing.note} | ${extraNote}` : extraNote;
+          }
+          saveState();
+          renderAll();
+          playScanBeep(true);
+          const hrs = calcWorkedHours(existing.checkIn, nowStr);
+          if (statusBox) {
+            statusBox.className = 'rounded-2xl px-4 py-3 text-sm font-semibold border border-amber-500/40 bg-amber-500/15 text-amber-300';
+            statusBox.textContent = lateOtMin > 0
+              ? `✓ ${staff.name} ស្កេនចេញម៉ោង ${nowStr} • OT ចេញលើស ${lateOtMin} នាទី${hrs ? ` • ${hrs} ម៉ោង` : ''}`
+              : `✓ ${staff.name} ស្កេនចេញម៉ោង ${nowStr}${hrs ? ` • ${hrs} ម៉ោង` : ''}`;
+            statusBox.classList.remove('hidden');
+          }
+          showToast(`${staff.name} ស្កេនចេញម៉ោង ${nowStr}`);
+        };
+
+        if (shiftEndMin !== null && nowMin !== null && (shiftEndMin - nowMin >= 15)) {
+          const earlyLeaveMin = shiftEndMin - nowMin;
+          showConfirm(
+            'អ្នកចេញមុនម៉ោងហើយ',
+            `ម៉ោងចេញវេនរបស់អ្នកគឺ ${staff.shiftEnd} (ចេញមុន ${earlyLeaveMin} នាទី)។ តើអ្នកពិតជាចង់ស្កេនចេញមែនទេ? (Yes / No)`,
+            () => commitCheckout(`ចេញមុនម៉ោង ${earlyLeaveMin} នាទី`, 0)
+          );
+          return;
         }
-        showToast(`${staff.name} ស្កេនចេញម៉ោង ${nowStr}`);
+        const lateOtMin = (shiftEndMin !== null && nowMin !== null && (nowMin - shiftEndMin >= 15)) ? (nowMin - shiftEndMin) : 0;
+        const lateOtHrs = lateOtMin > 0 ? +(lateOtMin / 60).toFixed(2) : 0;
+        commitCheckout(lateOtMin > 0 ? `OT ចេញលើសម៉ោង ${lateOtMin} នាទី (${lateOtHrs} ម៉ោង)` : '', lateOtMin);
       });
 
       document.getElementById('btnKioskRequestLeave').addEventListener('click', () => {
@@ -3658,6 +3829,32 @@
       });
 
       let kioskCalMonth = DEFAULT_TODAY.slice(0, 7);
+      let kioskSelectedDates = [];
+
+      function getOtherApprovedLeave(dateStr, myStaffId) {
+        const r = state.requests.find(x => x.type === 'leave' && x.status === 'approved' && x.date === dateStr && x.staffId !== myStaffId);
+        if (r) return r.staffName || (state.staff.find(s => s.id === r.staffId)?.name) || r.staffId;
+        if (state.attendance[dateStr]) {
+          const entry = Object.entries(state.attendance[dateStr]).find(([sid, rec]) => sid !== myStaffId && rec && rec.status === 'leave');
+          if (entry) return state.staff.find(s => s.id === entry[0])?.name || entry[0];
+        }
+        return '';
+      }
+
+      function getMyMonthlyLeaveCount(monthStr, staffId) {
+        const dates = new Set();
+        state.requests.forEach(r => {
+          if (r.type === 'leave' && r.staffId === staffId && (r.status === 'pending' || r.status === 'approved') && String(r.date).startsWith(monthStr)) {
+            dates.add(r.date);
+          }
+        });
+        Object.keys(state.attendance || {}).forEach(d => {
+          if (d.startsWith(monthStr) && state.attendance[d] && state.attendance[d][staffId] && state.attendance[d][staffId].status === 'leave') {
+            dates.add(d);
+          }
+        });
+        return dates.size;
+      }
 
       function renderKioskPersonalCalendar() {
         const staff = getActiveKioskStaff();
@@ -3668,6 +3865,13 @@
         const startWeekday = new Date(year, month - 1, 1).getDay();
         const daysInMonth = new Date(year, month, 0).getDate();
 
+        const usedCount = getMyMonthlyLeaveCount(kioskCalMonth, staff.id);
+        const pickCountEl = document.getElementById('kioskCalPickCount');
+        const submitBtn = document.getElementById('btnKioskCalSubmit');
+        kioskSelectedDates = kioskSelectedDates.filter(d => d.startsWith(kioskCalMonth));
+        if (pickCountEl) pickCountEl.textContent = String(usedCount + kioskSelectedDates.length);
+        if (submitBtn) submitBtn.disabled = kioskSelectedDates.length === 0;
+
         const cells = [];
         for (let i = 0; i < startWeekday; i++) {
           cells.push(`<div class="h-9 bg-slate-50/50"></div>`);
@@ -3677,7 +3881,12 @@
         for (let day = 1; day <= daysInMonth; day++) {
           const dateStr = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
           const evs = getDateEvents(dateStr, staff.id);
-          let bg = 'text-slate-700';
+          const otherTaken = getOtherApprovedLeave(dateStr, staff.id);
+          const isPicked = kioskSelectedDates.includes(dateStr);
+          let bg = 'text-slate-700 hover:bg-indigo-50 cursor-pointer';
+          let disabledAttr = '';
+          let titleAttr = 'ចុចដើម្បីរើសថ្ងៃឈប់សម្រាក';
+
           if (evs.length > 0) {
             const k = evs[0].kind;
             bg = k === 'leave'
@@ -3686,24 +3895,87 @@
                 ? 'bg-amber-400 text-slate-950 font-bold rounded-lg'
                 : 'bg-rose-500 text-white font-bold rounded-lg';
             evs.forEach(ev => listItems.push({ dateStr, ...ev }));
+            disabledAttr = 'disabled';
+            titleAttr = evs[0].label || '';
+          } else if (isPicked) {
+            bg = 'bg-indigo-600 text-white font-bold rounded-lg ring-2 ring-indigo-300 cursor-pointer';
+            titleAttr = 'បានរើស — ចុចម្តងទៀតដើម្បីដកចេញ';
+          } else if (otherTaken) {
+            bg = 'text-slate-700 hover:bg-indigo-50 ring-1 ring-amber-300 rounded-lg cursor-pointer';
+            titleAttr = `មានអ្នកអនុម័តរួច (${otherTaken}) — នៅតែអាចដាក់ស្នើបាន`;
           } else if (dateStr === DEFAULT_TODAY) {
-            bg = 'ring-2 ring-slate-900 font-bold rounded-lg text-slate-900';
+            bg = 'ring-2 ring-slate-900 font-bold rounded-lg text-slate-900 hover:bg-indigo-50 cursor-pointer';
           }
-          cells.push(`<div class="h-9 flex items-center justify-center p-0.5"><span class="w-7 h-7 flex items-center justify-center tabular-nums ${bg}">${day}</span></div>`);
+          cells.push(`<div class="h-9 flex items-center justify-center p-0.5"><button type="button" data-kiosk-cal-date="${dateStr}" ${disabledAttr} title="${escapeHtml(titleAttr)}" class="w-7 h-7 flex items-center justify-center tabular-nums text-xs transition ${bg}">${day}</button></div>`);
         }
 
         document.getElementById('kioskCalGrid').innerHTML = cells.join('');
         const listEl = document.getElementById('kioskCalList');
-        if (listItems.length === 0) {
-          listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-2 bg-slate-50 rounded-xl">មិនមានថ្ងៃឈប់សម្រាកក្នុងខែនេះទេ</div>`;
+        if (listItems.length === 0 && kioskSelectedDates.length === 0) {
+          listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-2 bg-slate-50 rounded-xl">ចុចលើថ្ងៃក្នុងប្រតិទិនដើម្បីរើសថ្ងៃឈប់ (អតិបរមា ២ ថ្ងៃ/ខែ)</div>`;
         } else {
-          listEl.innerHTML = listItems.map(it => {
+          const pickedHtml = kioskSelectedDates.map(d =>
+            `<div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs bg-indigo-50 text-indigo-900 border-indigo-200"><span><strong>${d}</strong> • ច្បាប់ប្រចាំខែ (កំពុងរើស)</span><span class="font-bold">ថ្មី</span></div>`
+          ).join('');
+          const existingHtml = listItems.map(it => {
             const tag = it.kind === 'leave' ? 'អនុម័ត' : it.kind === 'pending' ? 'រង់ចាំ' : 'អវត្តមាន';
             const cls = it.kind === 'leave' ? 'bg-sky-50 text-sky-800 border-sky-200' : it.kind === 'pending' ? 'bg-amber-50 text-amber-900 border-amber-200' : 'bg-rose-50 text-rose-800 border-rose-200';
             return `<div class="flex items-center justify-between px-3 py-2 rounded-xl border text-xs ${cls}"><span><strong>${it.dateStr}</strong> • ${escapeHtml(it.label)}</span><span class="font-bold">${tag}</span></div>`;
           }).join('');
+          const rejectedReqs = state.requests.filter(r => r.type === 'leave' && r.staffId === staff.id && r.status === 'rejected' && String(r.date).startsWith(kioskCalMonth));
+          const rejectedHtml = rejectedReqs.map(r =>
+            `<div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border text-xs bg-rose-50 text-rose-800 border-rose-200"><span><strong>${r.date}</strong> • ${escapeHtml(r.rejectMessage || 'ស្នើរើសថ្ងៃឈប់ផ្សេង')}</span><span class="font-bold shrink-0">រើសថ្ងៃផ្សេង</span></div>`
+          ).join('');
+          listEl.innerHTML = pickedHtml + existingHtml + rejectedHtml;
         }
       }
+
+      document.getElementById('kioskCalGrid').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-kiosk-cal-date]');
+        if (!btn || btn.disabled) return;
+        const staff = getActiveKioskStaff();
+        if (!staff) return;
+        const d = btn.dataset.kioskCalDate;
+        const idx = kioskSelectedDates.indexOf(d);
+        if (idx >= 0) {
+          kioskSelectedDates.splice(idx, 1);
+        } else {
+          const usedCount = getMyMonthlyLeaveCount(kioskCalMonth, staff.id);
+          if (usedCount + kioskSelectedDates.length >= 2) {
+            showToast('អ្នកអាចរើសថ្ងៃឈប់សម្រាកបានត្រឹម ២ ថ្ងៃប៉ុណ្ណោះក្នុងមួយខែ', 'warning');
+            return;
+          }
+
+          kioskSelectedDates.push(d);
+          kioskSelectedDates.sort();
+        }
+        renderKioskPersonalCalendar();
+      });
+
+      document.getElementById('btnKioskCalSubmit').addEventListener('click', () => {
+        const staff = getActiveKioskStaff();
+        if (!staff || kioskSelectedDates.length === 0) return;
+        kioskSelectedDates.forEach(date => {
+          state.requests.unshift({
+            id: `REQ-${Date.now()}-${Math.floor(Math.random() * 1000)}`,
+            type: 'leave',
+            staffId: staff.id,
+            staffName: staff.name,
+            date,
+            leaveKind: 'ច្បាប់ប្រចាំខែ',
+            otHours: 0,
+            reason: 'ជ្រើសរើសថ្ងៃឈប់ប្រចាំខែ',
+            status: 'pending'
+          });
+        });
+        const count = kioskSelectedDates.length;
+        kioskSelectedDates = [];
+        saveState();
+        renderAll();
+        renderKioskPersonalCalendar();
+        playScanBeep(true);
+        showToast(`បានដាក់ស្នើថ្ងៃឈប់សម្រាកចំនួន ${count} ថ្ងៃ — រង់ចាំថៅកែអនុម័ត`);
+      });
 
       document.getElementById('btnKioskLeaveCalendar').addEventListener('click', () => {
         kioskCalMonth = DEFAULT_TODAY.slice(0, 7);
